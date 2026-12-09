@@ -8,9 +8,10 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/404'),
+      xslURL: '/sitemap.xsl',
       changefreq: 'weekly',
       priority: 0.7,
-      lastmod: new Date('2026-12-08'),
+      lastmod: new Date('2026-12-09'),
     }),
   ],
   markdown: {

@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+Sitemap: https://clashtizi.mom/sitemap.xml
 Sitemap: https://clashtizi.mom/sitemap-index.xml
