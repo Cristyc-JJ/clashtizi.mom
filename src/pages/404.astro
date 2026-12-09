@@ -1,0 +1,53 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import TiTiMascot from '@components/Mascot/TiTiMascot.astro';
+---
+
+<BaseLayout
+  title="404 页面未找到"
+  description="您访问的页面可能已移动或地址有误，梯梯 TiTi 为您提供返回首页、2026梯子推荐与全站搜索入口。"
+  canonicalPath="/404/"
+  noindex={true}
+>
+  <section class="section">
+    <div class="container container-narrow">
+      <div class="manga-card notfound-box">
+        <div class="nf-mascot"><TiTiMascot pose="empty" /></div>
+        <span class="manga-badge manga-badge-peach">ERROR 404 · 路线偏航</span>
+        <h1>哎呀，这条网络路线暂时找不到页面</h1>
+        <p>您访问的地址可能已更新，或者输入了错误的路径。梯梯 TiTi 建议从以下常用入口重新出发：</p>
+        <div class="nf-actions">
+          <a href="/" class="btn btn-primary">返回首页</a>
+          <a href="/2026/" class="btn btn-secondary">2026梯子推荐</a>
+          <a href="/search/" class="btn btn-secondary">全站文章搜索</a>
+          <a href="/fix/" class="btn btn-secondary">故障课堂</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound-box {
+    padding: 2.6rem 1.8rem;
+    text-align: center;
+    background: var(--bg-paper);
+  }
+  .nf-mascot {
+    max-width: 190px;
+    margin: 0 auto 1rem;
+  }
+  .notfound-box h1 {
+    margin: 0.8rem 0 0.65rem;
+  }
+  .notfound-box p {
+    max-width: 520px;
+    margin: 0 auto 1.4rem;
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+</style>

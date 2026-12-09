@@ -1,0 +1,113 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Navigation/Breadcrumbs.astro';
+import { SITE_CONFIG } from '@data/site';
+import { buildBreadcrumbSchema } from '@data/schema';
+
+const breadcrumbs = [{ label: '可信度中心与关于我们' }];
+const schemas = [buildBreadcrumbSchema(breadcrumbs)];
+---
+
+<BaseLayout
+  title="可信度中心与关于我们｜编辑原则、测试方法与数据核实规范"
+  description="详细说明 Clash梯子（clashtizi.mom）的网站定位、编辑原则、品牌资料来源、套餐更新机制、实测方法与环境、未实测标注规则及内容修订记录。"
+  canonicalPath="/about/"
+  schemas={schemas}
+>
+  <section class="section">
+    <div class="container container-narrow">
+      <Breadcrumbs items={breadcrumbs} />
+      <article class="manga-card trust-article prose">
+        <span class="manga-badge manga-badge-mint">TRUST & METHODOLOGY CENTER · 可信度中心</span>
+        <h1>关于 Clash梯子（clashtizi.mom）与内容可信度规范</h1>
+        <p>
+          为了避免网络工具类博客常见的“参数虚标、数据过时、只列价格表不讲原理”问题，Clash梯子在 V1.0 建站之初即设立独立的可信度中心，向所有读者公开我们的编辑原则、数据核实规则与更新机制。
+        </p>
+
+        <h2>1. 网站定位</h2>
+        <p>
+          Clash梯子（CLASH TIZI，域名 <code>clashtizi.mom</code>）是一个面向中文读者的网络服务指南与技术知识博客，涵盖梯子推荐、机场比较、Clash / Mihomo 客户端配置教程、跨境网络线路科普以及常见故障排查。我们希望帮助用户建立系统认知，而非停留在盲目比价。
+        </p>
+
+        <h2>2. 内容编辑原则</h2>
+        <ul>
+          <li><strong>先答后讲（GEO/AEO 友好）：</strong>每篇指南开头均给出直接、可执行的结论，随后展开原理与细节。</li>
+          <li><strong>实体一致：</strong>对品牌名、客户端（Clash Verge Rev、FlClash、Clash Mi、Shadowrocket）、内核（Mihomo）与线路术语（IPLC、IEPL、中转）保持全站统一表述。</li>
+          <li><strong>拒绝机械堆砌：</strong>围绕真实搜索意图与操作痛点撰写长文，不为了填充字数重复改写同义句。</li>
+        </ul>
+
+        <h2>3. 品牌资料来源</h2>
+        <p>
+          本站正式收录的 12 家机场品牌档案（边缘节点、极连云、光年梯、速界、快狸、可信云、云界线、大佬云、环球梯、闪电鼠、榴莲云、神行加速）均集中维护于结构化品牌数据库（<code>src/data/brands/index.ts</code>）。编辑推荐与展示顺序固定为：边缘节点（主推）→ 极连云（次推）→ 光年梯（次推）→ 其余 9 家普通收录，该顺序代表本站编辑推荐与展示层级，不自动等同于实测性能排名。
+        </p>
+
+        <h2>4. 套餐资料更新机制</h2>
+        <ul>
+          <li>所有品牌价格均采用<strong>静态真实数据</strong>管理（集中维护于 <code>src/data/brands/index.ts</code>），绝不使用动态个性化定价、自动套餐匹配或虚构折扣。</li>
+          <li>套餐展示固定遵循「月付 → 年付 → 一次性」顺序，便于跨品牌横向核对。</li>
+          <li>每次套餐变更均同步刷新品牌档案页的“更新日期”字段。</li>
+        </ul>
+
+        <h2>5. 测试方法</h2>
+        <p>当品牌进入实测阶段后，编辑部将按统一维度记录测试结果：</p>
+        <ul>
+          <li><strong>可用率与延迟：</strong>在工作日闲时（14:00–16:00）与晚高峰（20:30–22:30）分别采样 TCP/HTTP 连通性与延迟波动。</li>
+          <li><strong>吞吐与丢包：</strong>结合多线程测速与单线程下载记录实际有效吞吐及晚高峰降速幅度。</li>
+          <li><strong>订阅与协议兼容：</strong>在 Mihomo 内核客户端实测订阅拉取成功率、规则分组完整性与 DNS 防泄漏表现。</li>
+          <li><strong>常用服务可达性：</strong>核验常规网页检索、流媒体播放及 AI 服务（如 ChatGPT / Gemini）节点可用情况。</li>
+        </ul>
+
+        <h2>6. 实测环境说明</h2>
+        <p>
+          标准实测环境规划覆盖中国大陆常见宽带运营商（电信、联通、移动）桌面端 Windows 11（Clash Verge Rev）与移动端 iOS（Shadowrocket），测试前关闭其他本地代理或 VPN 干扰，确保数据可复现。当前 V1.0 阶段尚未录入实测样本的品牌均明确标注「待实测」。
+        </p>
+
+        <h2>7. 未实测内容的标注规则</h2>
+        <p>
+          凡是尚未取得原始官网链接、真实静态价目表或实测日志的品牌字段，本站统一以醒目的<strong>「待核实 / 待补充 / 待实测」</strong>标签展示，绝不凭空估算价格、节点数量或测速数值。关键词台账中的搜索量与竞争度同理，在未接入第三方工具核验前一律标注「待核实」。
+        </p>
+
+        <h2>8. 数据准确性原则与风险提示</h2>
+        <p>
+          跨境网络线路质量会受国际出口拥堵、运营商策略与服务商运维调整影响，任何历史测速记录均仅代表测试当时的网络表现。我们始终建议读者首次尝试任何服务时优先选择月付周期进行小成本验证，并做好常用资料备份。
+        </p>
+
+        <h2>9. 内容修订记录</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>版本</th>
+              <th>修订说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{SITE_CONFIG.lastUpdated}</td>
+              <td>V1.1（第二阶段）</td>
+              <td>完成全站 Manga Minimal 色系统一重整、首页边缘节点主推格局重构、12 家正式机场品牌与注册入口导入、12 个独立品牌详情页与机场推荐专题页升级。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>10. 用户反馈与纠错渠道</h2>
+        <p>
+          如果您发现任何教程步骤已随客户端版本变化、品牌资料存在待修正项，或希望补充新的故障排查案例，欢迎前往 <a href="/contact/">联系我们</a> 页面提交反馈。
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .trust-article {
+    padding: 2rem 2.2rem;
+    background: var(--bg-paper);
+  }
+  .trust-article h1 {
+    margin-top: 0.75rem;
+  }
+  @media (max-width: 680px) {
+    .trust-article { padding: 1.35rem 1.15rem; }
+  }
+</style>

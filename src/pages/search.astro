@@ -1,0 +1,286 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Navigation/Breadcrumbs.astro';
+import TiTiMascot from '@components/Mascot/TiTiMascot.astro';
+import { buildBreadcrumbSchema } from '@data/schema';
+
+const allArticles = await getCollection('articles');
+const categories = ['全部', '梯子推荐', '机场推荐', 'Clash机场', '品牌档案', '客户端教程', '网络指南', '故障课堂'];
+
+const articleIndex = allArticles.map((a) => ({
+  id: a.id,
+  title: a.data.title,
+  description: a.data.description,
+  category: a.data.category,
+  tags: a.data.tags,
+  updatedAt: a.data.updatedAt,
+  readingMinutes: a.data.readingMinutes,
+}));
+
+const allTags = Array.from(new Set(allArticles.flatMap((a) => a.data.tags))).slice(0, 24);
+const breadcrumbs = [{ label: '全站搜索与分类筛选' }];
+const schemas = [buildBreadcrumbSchema(breadcrumbs)];
+---
+
+<BaseLayout
+  title="全站搜索与文章分类筛选｜Pagefind全文检索"
+  description="通过 Pagefind 全文搜索或按分类、标签筛选 Clash梯子 全站 42+ 篇梯子推荐、机场评测、Clash 客户端教程与故障排查文章。"
+  canonicalPath="/search/"
+  schemas={schemas}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={breadcrumbs} />
+
+      <div class="search-hero manga-card">
+        <span class="section-kicker">PAGEFIND SEARCH · 全文检索与筛选</span>
+        <h1>全站知识库搜索与文章筛选</h1>
+        <p>支持通过 Pagefind 全文检索文章正文，也可直接按下方分类、标签与关键词即时筛选全部内容。</p>
+        <div id="pagefind-search-box" class="pagefind-host"></div>
+      </div>
+
+      <div class="filter-panel manga-card">
+        <div class="fp-row">
+          <label for="instant-filter-input" class="fp-label">快速标题/标签过滤：</label>
+          <input
+            type="search"
+            id="instant-filter-input"
+            class="fp-input"
+            placeholder="输入关键词，例如：Clash Verge Rev、IPLC、暮光加速、节点超时…"
+          />
+        </div>
+
+        <div class="fp-cats" role="tablist" aria-label="文章分类筛选">
+          {categories.map((cat, idx) => (
+            <button type="button" class:list={['cat-pill', { active: idx === 0 }]} data-category={cat}>
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <div class="fp-tags">
+          <span class="fp-tag-label">热门标签：</span>
+          {allTags.map((tag) => (
+            <button type="button" class="mini-tag-btn" data-tag={tag}>#{tag}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="results-meta" id="filter-status">共显示 {articleIndex.length} 篇文章</div>
+
+      <div class="filtered-grid" id="filtered-articles-grid">
+        {articleIndex.map((a) => (
+          <article class="manga-card manga-card-interactive f-card">
+            <div class="fc-top">
+              <span class="manga-badge manga-badge-mint">{a.category}</span>
+              <span class="fc-date">{a.updatedAt} · {a.readingMinutes} 分钟</span>
+            </div>
+            <h3><a href={`/articles/${a.id}/`}>{a.title}</a></h3>
+            <p>{a.description}</p>
+            <div class="fc-tags">
+              {a.tags.slice(0, 3).map((t) => <span>#{t}</span>)}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="empty-state manga-card" id="filter-empty" hidden>
+        <div class="empty-mascot"><TiTiMascot pose="empty" /></div>
+        <h3>梯梯没有找到完全匹配的文章</h3>
+        <p>可以尝试缩短关键词，或点击下方按钮重置筛选条件。</p>
+        <button type="button" class="btn btn-primary btn-sm" id="reset-filter-btn">重置全部筛选</button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ articleIndex }}>
+  (function () {
+    // 1. Initialize Pagefind UI when available (after build)
+    async function mountPagefind() {
+      const host = document.getElementById('pagefind-search-box');
+      if (!host) return;
+      try {
+        if (!document.getElementById('pagefind-ui-css')) {
+          const link = document.createElement('link');
+          link.id = 'pagefind-ui-css';
+          link.rel = 'stylesheet';
+          link.href = '/pagefind/pagefind-ui.css';
+          document.head.appendChild(link);
+        }
+        if (!window.PagefindUI) {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = '/pagefind/pagefind-ui.js';
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+          });
+        }
+        new window.PagefindUI({
+          element: '#pagefind-search-box',
+          showSubResults: true,
+          translations: {
+            placeholder: 'Pagefind 全文检索（支持中文分词匹配正文）…',
+            zero_results: '未在全文索引中找到 [SEARCH_TERM]',
+          },
+        });
+      } catch {
+        host.innerHTML =
+          '<p style="font-size:0.86rem;color:#4F5B66;margin:0.5rem 0 0;">提示：Pagefind 静态全文索引会在 <code>npm run build</code> 后自动生效；下方本地即时筛选器当前已可直接工作。</p>';
+      }
+    }
+    mountPagefind();
+
+    // 2. Client-side Category / Tag / Keyword Filter
+    const input = document.getElementById('instant-filter-input');
+    const grid = document.getElementById('filtered-articles-grid');
+    const status = document.getElementById('filter-status');
+    const empty = document.getElementById('filter-empty');
+    const resetBtn = document.getElementById('reset-filter-btn');
+    const catBtns = Array.from(document.querySelectorAll('.cat-pill'));
+    const tagBtns = Array.from(document.querySelectorAll('.mini-tag-btn'));
+
+    let activeCat = '全部';
+    let activeTag = '';
+    let query = '';
+
+    // Parse URL params (?tag=... or ?q=...)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tag')) activeTag = params.get('tag') || '';
+    if (params.get('q')) {
+      query = params.get('q') || '';
+      if (input) input.value = query;
+    }
+
+    function render() {
+      const q = query.trim().toLowerCase();
+      const filtered = articleIndex.filter((a) => {
+        const matchCat = activeCat === '全部' || a.category === activeCat;
+        const matchTag = !activeTag || a.tags.includes(activeTag);
+        const matchQ =
+          !q ||
+          a.title.toLowerCase().includes(q) ||
+          a.description.toLowerCase().includes(q) ||
+          a.tags.some((t) => t.toLowerCase().includes(q));
+        return matchCat && matchTag && matchQ;
+      });
+
+      catBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-category') === activeCat));
+      tagBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-tag') === activeTag));
+
+      if (status) {
+        status.textContent = `当前筛选：${activeCat}${activeTag ? ` · #${activeTag}` : ''} — 共找到 ${filtered.length} 篇文章`;
+      }
+
+      if (!grid || !empty) return;
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.hidden = false;
+        return;
+      }
+      empty.hidden = true;
+      grid.innerHTML = filtered
+        .map(
+          (a) => `
+          <article class="manga-card manga-card-interactive f-card">
+            <div class="fc-top">
+              <span class="manga-badge manga-badge-mint">${a.category}</span>
+              <span class="fc-date">${a.updatedAt} · ${a.readingMinutes} 分钟</span>
+            </div>
+            <h3><a href="/articles/${a.id}/">${a.title}</a></h3>
+            <p>${a.description}</p>
+            <div class="fc-tags">${a.tags.slice(0, 3).map((t) => `<span>#${t}</span>`).join('')}</div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    input?.addEventListener('input', (e) => {
+      query = e.target.value || '';
+      render();
+    });
+    catBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        activeCat = btn.getAttribute('data-category') || '全部';
+        render();
+      })
+    );
+    tagBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const t = btn.getAttribute('data-tag') || '';
+        activeTag = activeTag === t ? '' : t;
+        render();
+      })
+    );
+    resetBtn?.addEventListener('click', () => {
+      activeCat = '全部';
+      activeTag = '';
+      query = '';
+      if (input) input.value = '';
+      render();
+    });
+
+    render();
+  })();
+</script>
+
+<style>
+  .search-hero { padding: 1.75rem 2rem; margin-bottom: 1.5rem; }
+  .search-hero h1 { margin: 0.65rem 0 0.5rem; }
+  .pagefind-host { margin-top: 1rem; }
+  .filter-panel { padding: 1.35rem; margin-bottom: 1.25rem; display: grid; gap: 1rem; }
+  .fp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .fp-label { font-weight: 800; font-size: 0.9rem; }
+  .fp-input {
+    flex: 1;
+    min-width: 240px;
+    padding: 0.6rem 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-cream);
+    font-size: 0.92rem;
+  }
+  .fp-cats { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .cat-pill {
+    padding: 0.36rem 0.82rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-paper);
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+  .cat-pill.active, .cat-pill:hover { background: var(--brand-mint); border-color: #A2D2B8; }
+  .fp-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  .fp-tag-label { font-size: 0.82rem; font-weight: 700; color: var(--ink-muted); }
+  .mini-tag-btn {
+    padding: 0.22rem 0.6rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--bg-cream);
+    font-size: 0.77rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mini-tag-btn.active, .mini-tag-btn:hover { background: var(--accent-blue); border-color: #C7D7E8; }
+  .results-meta { font-size: 0.88rem; font-weight: 700; color: var(--ink-muted); margin-bottom: 1rem; }
+  .filtered-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+  :global(.f-card) { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  :global(.fc-top) { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  :global(.fc-date) { font-size: 0.78rem; color: var(--ink-muted); font-weight: 600; }
+  :global(.f-card h3) { margin: 0; font-size: 1.06rem; }
+  :global(.f-card p) { margin: 0; font-size: 0.88rem; color: var(--ink-soft); }
+  :global(.fc-tags) { margin-top: auto; display: flex; gap: 0.45rem; font-size: 0.76rem; color: var(--ink-muted); font-weight: 600; }
+  .empty-state { padding: 2.2rem; text-align: center; }
+  .empty-mascot { max-width: 170px; margin: 0 auto 1rem; }
+  @media (max-width: 720px) {
+    .filtered-grid { grid-template-columns: 1fr; }
+  }
+</style>

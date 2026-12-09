@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import TopicHub from '@components/Hub/TopicHub.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) =>
+  ['2026-stable-ladder-recommendation', 'iplc-iepl-relay-difference', 'evening-peak-speed-drop-reasons', 'latency-packet-loss-vs-speed', '2026-ladder-recommendation-guide'].includes(a.id)
+);
+---
+
+<TopicHub
+  title="稳定梯子推荐指南｜从线路、延迟、丢包与晚高峰表现判断网络质量"
+  h1="稳定梯子推荐指南：如何从线路、延迟、丢包与晚高峰表现判断网络质量"
+  description="面向远程办公、学术检索与高频 AI 使用者，深入解析决定梯子稳定性的底层网络因素：专线/中转入口、晚高峰拥堵与备用订阅策略。"
+  kicker="STABILITY FIRST · 稳定梯子专题"
+  canonicalPath="/stable-airport/"
+  breadcrumbLabel="稳定梯子推荐"
+  accent="sky"
+  directAnswer="真正的稳定梯子核心在于「晚高峰丢包率低」与「入口具备多线冗余」，而非闲时跑出极高的瞬间峰值。建议核心工作用户采用「主力机场 + 不限时备用订阅」双保险配置。"
+  articles={articles}
+  allArticles={all}
+  showBrands={true}
+  quickLinks={[
+    { label: '2026稳定梯子推荐', href: '/articles/2026-stable-ladder-recommendation/' },
+    { label: '晚高峰降速原因', href: '/articles/evening-peak-speed-drop-reasons/' },
+    { label: 'IPLC与IEPL专线解析', href: '/articles/iplc-iepl-relay-difference/' },
+  ]}
+/>

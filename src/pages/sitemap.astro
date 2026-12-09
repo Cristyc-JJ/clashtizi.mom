@@ -1,0 +1,113 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Navigation/Breadcrumbs.astro';
+import { AIRPORT_BRANDS } from '@data/brands/index';
+import { KEYWORD_LEDGER } from '@data/keywords/index';
+import { buildBreadcrumbSchema } from '@data/schema';
+
+const allArticles = await getCollection('articles');
+const corePages = [
+  { label: '首页', href: '/' },
+  { label: '2026梯子推荐专题', href: '/2026/' },
+  { label: '梯子推荐专栏', href: '/ladder/' },
+  { label: '机场推荐专题', href: '/airport-recommendation/' },
+  { label: '机场排行榜', href: '/airport-ranking/' },
+  { label: 'Clash机场专题', href: '/clash-airport/' },
+  { label: '便宜机场推荐', href: '/cheap-airport/' },
+  { label: '稳定梯子推荐', href: '/stable-airport/' },
+  { label: '机场品牌资料库', href: '/brands/' },
+  { label: '客户端知识库', href: '/clients/' },
+  { label: 'Clash新手入门', href: '/clash-guide/' },
+  { label: '网络指南专栏', href: '/network/' },
+  { label: '网络技术知识百科', href: '/wiki/' },
+  { label: '代理协议学习', href: '/learn/' },
+  { label: '故障课堂', href: '/fix/' },
+  { label: '常见问题 FAQ', href: '/faq/' },
+  { label: '全站搜索与筛选', href: '/search/' },
+  { label: '可信度中心与关于我们', href: '/about/' },
+  { label: '联系我们', href: '/contact/' },
+  { label: '隐私政策', href: '/privacy/' },
+  { label: '免责声明', href: '/disclaimer/' },
+];
+
+const breadcrumbs = [{ label: '网站地图' }];
+---
+
+<BaseLayout
+  title="网站地图与内容索引｜Clash梯子（clashtizi.mom）"
+  description="Clash梯子全站 HTML 网站地图：汇总全部核心专题、8 大品牌资料页、42 篇原创指南文章及 XML Sitemap 入口。"
+  canonicalPath="/sitemap/"
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={breadcrumbs} />
+      <div class="manga-card sm-box">
+        <span class="manga-badge manga-badge-mint">HTML SITEMAP · 全站页面索引</span>
+        <h1>Clash梯子（clashtizi.mom）网站地图</h1>
+        <p>
+          XML 网站地图地址：<a href="/sitemap-index.xml" style="text-decoration:underline;font-weight:700;">/sitemap-index.xml</a> ·
+          已登记 SEO 关键词台账：<strong>{KEYWORD_LEDGER.length}</strong> 个（均已映射目标页，无重复堆砌）。
+        </p>
+
+        <h2>核心专题与功能页面（{corePages.length} 个）</h2>
+        <ul class="sm-grid">
+          {corePages.map((p) => <li><a href={p.href}>{p.label}</a></li>)}
+        </ul>
+
+        <h2>机场品牌资料页（{AIRPORT_BRANDS.length} 家）</h2>
+        <ul class="sm-grid">
+          {AIRPORT_BRANDS.map((b) => <li><a href={`/brands/${b.slug}/`}>{b.name}（{b.englishName}）</a></li>)}
+        </ul>
+
+        <h2>全部原创文章与教程（{allArticles.length} 篇）</h2>
+        <ul class="sm-articles">
+          {allArticles.map((a) => (
+            <li>
+              <span class="sm-cat">[{a.data.category}]</span>
+              <a href={`/articles/${a.id}/`}>{a.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sm-box { padding: 2rem; background: var(--bg-paper); }
+  .sm-box h1 { margin-top: 0.7rem; }
+  .sm-box h2 { margin-top: 1.8rem; font-size: 1.25rem; }
+  .sm-grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .sm-grid a {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+  .sm-grid a:hover { background: var(--brand-mint-soft); border-color: var(--brand-mint); }
+  .sm-articles {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem 1.2rem;
+    font-size: 0.88rem;
+  }
+  .sm-cat { font-weight: 700; color: var(--ink-muted); margin-right: 0.35rem; }
+  .sm-articles a:hover { color: var(--brand-mint-text); text-decoration: underline; }
+  @media (max-width: 760px) {
+    .sm-grid, .sm-articles { grid-template-columns: 1fr; }
+    .sm-box { padding: 1.3rem 1.1rem; }
+  }
+</style>

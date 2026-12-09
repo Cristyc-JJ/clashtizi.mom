@@ -1,0 +1,96 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+  compact?: boolean;
+}
+
+const { article, compact = false } = Astro.props;
+const { data, id } = article;
+---
+
+<article class:list={['manga-card manga-card-interactive article-card', { compact }]}>
+  <div class="ac-top">
+    <span class="manga-badge manga-badge-mint">{data.category}</span>
+    <span class="ac-meta-time">{data.updatedAt} · {data.readingMinutes} 分钟</span>
+  </div>
+  <h3 class="ac-title">
+    <a href={`/articles/${id}/`}>{data.title}</a>
+  </h3>
+  {!compact && <p class="ac-desc">{data.description}</p>}
+  <div class="ac-bottom">
+    <div class="ac-tags">
+      {data.tags.slice(0, 3).map((tag) => (
+        <span class="ac-tag">#{tag}</span>
+      ))}
+    </div>
+    <a href={`/articles/${id}/`} class="ac-more">阅读全文 →</a>
+  </div>
+</article>
+
+<style>
+  .article-card {
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    height: 100%;
+  }
+  .article-card.compact {
+    padding: 1rem;
+    gap: 0.45rem;
+  }
+  .ac-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .ac-meta-time {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+  .ac-title {
+    margin: 0;
+    font-size: 1.04rem;
+    line-height: 1.44;
+  }
+  .ac-title a:hover {
+    color: var(--brand-mint-text);
+  }
+  .ac-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ac-bottom {
+    margin-top: auto;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .ac-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .ac-tag {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+  .ac-more {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--brand-mint-text);
+    white-space: nowrap;
+  }
+</style>

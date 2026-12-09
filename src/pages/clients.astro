@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import TopicHub from '@components/Hub/TopicHub.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) => a.data.category === '客户端教程' || a.id === 'clash-complete-beginner-guide');
+---
+
+<TopicHub
+  title="Clash客户端使用指南｜Clash Verge Rev、FlClash与Mihomo配置教程"
+  h1="Clash客户端使用指南：Clash Verge Rev、FlClash与Mihomo配置教程"
+  description="覆盖 Windows 11 Clash Verge Rev、跨平台 FlClash、Clash Mi 以及 iPhone Shadowrocket 的完整安装与配置教程，含 TUN 模式与 YAML 入门。"
+  kicker="CLIENT TUTORIALS · 客户端一级专栏"
+  canonicalPath="/clients/"
+  breadcrumbLabel="客户端"
+  accent="sky"
+  directAnswer="2026 年桌面端推荐使用内置 Mihomo 内核的 Clash Verge Rev 或 FlClash，移动端 iOS 推荐 Shadowrocket，Android 可选 FlClash 或 Clash Mi，均可直接导入标准 Clash 订阅。"
+  articles={articles}
+  allArticles={all}
+  quickLinks={[
+    { label: 'Win11 Clash Verge Rev 安装', href: '/articles/windows-11-clash-verge-rev-install/' },
+    { label: '订阅导入教程', href: '/articles/clash-verge-rev-subscription-import/' },
+    { label: 'TUN模式详解', href: '/articles/clash-verge-rev-tun-mode/' },
+    { label: 'Shadowrocket教程', href: '/articles/iphone-shadowrocket-subscription-import/' },
+  ]}
+/>

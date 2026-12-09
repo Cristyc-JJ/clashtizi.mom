@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import TopicHub from '@components/Hub/TopicHub.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) =>
+  ['what-is-mihomo-core', 'clash-yaml-config-basics', 'iplc-iepl-relay-difference', 'latency-packet-loss-vs-speed', 'dns-issues-and-resolution', 'how-to-choose-mihomo-airport'].includes(a.id)
+);
+---
+
+<TopicHub
+  title="代理协议与网络架构学习中心｜Shadowsocks、Trojan、VLESS与Hysteria2"
+  h1="代理协议与技术原理学习中心"
+  description="深入浅出讲解主流代理传输协议、Mihomo 内核架构、YAML 规则分流语法、Fake-IP DNS 原理与跨境网络质量评估方法。"
+  kicker="PROTOCOL & TECH · 协议与原理学习"
+  canonicalPath="/learn/"
+  breadcrumbLabel="网络协议学习"
+  accent="lavender"
+  directAnswer="2026 年常见机场协议主要分为经典加密协议（Shadowsocks / Trojan）与新一代抗干扰协议（VLESS Reality / Hysteria2 / TUIC），均可通过 Mihomo 内核客户端原生兼容。"
+  articles={articles}
+  allArticles={all}
+  quickLinks={[
+    { label: 'Mihomo内核详解', href: '/articles/what-is-mihomo-core/' },
+    { label: 'Clash YAML入门', href: '/articles/clash-yaml-config-basics/' },
+    { label: 'DNS解析原理', href: '/articles/dns-issues-and-resolution/' },
+  ]}
+/>

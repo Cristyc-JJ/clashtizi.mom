@@ -1,0 +1,238 @@
+---
+import { AIRPORT_BRANDS, type AirportBrand } from '@data/brands/index';
+import BrandLogoMark from '@components/Brands/BrandLogoMark.astro';
+
+interface Props {
+  brands?: AirportBrand[];
+  showInteractiveCompare?: boolean;
+  caption?: string;
+}
+
+const {
+  brands = AIRPORT_BRANDS,
+  showInteractiveCompare = false,
+  caption = '静态品牌资料对比表（按本站编辑推荐与收录顺序展示，不代表实测性能排名；所有参考价格与线路参数以各品牌控制台实时核验为准）',
+} = Astro.props;
+---
+
+<div class="comparison-block">
+  <p class="comparison-caption">{caption}</p>
+
+  <div class="table-scroll manga-card comparison-table-wrap">
+    <table class="brand-table">
+      <thead>
+        <tr>
+          <th>机场品牌</th>
+          <th>推荐定位</th>
+          <th>线路与节点参考</th>
+          <th>月付 / 年付 / 一次性参考</th>
+          <th>协议参考</th>
+          <th>操作入口</th>
+        </tr>
+      </thead>
+      <tbody>
+        {brands.map((b) => (
+          <tr class:list={[{ 'row-featured': b.recommendationLevel === '主推' }]}>
+            <td>
+              <div class="b-brand-cell">
+                <BrandLogoMark brand={b} size="sm" />
+                <div>
+                  <a href={`/brands/${b.slug}/`} class="b-name-link">{b.name}</a>
+                  <span class="b-code">{b.englishName}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class:list={['manga-badge', b.recommendationLevel === '主推' ? 'manga-badge-mint' : b.recommendationLevel === '次推' ? 'manga-badge-blue' : '']}>
+                {b.tierLabel}
+              </span>
+            </td>
+            <td class="cell-muted">
+              <div><strong>{b.lineType.replace('（参考资料）', '').replace('（参考资料，以官方面板标注为准）', '')}</strong></div>
+              <div>节点：{b.nodeCount} · 倍率：{b.trafficMultiplier.replace('（参考资料）', '').replace('（参考资料，具体节点以订阅标注为准）', '')}</div>
+            </td>
+            <td>
+              <ul class="plan-mini-list">
+                <li><strong>月付</strong>：{b.monthlyPlans[0]?.price}</li>
+                <li><strong>年付</strong>：{b.annualPlans[0]?.price}</li>
+                <li><strong>一次性</strong>：{b.lifetimePlans[0]?.price}</li>
+              </ul>
+            </td>
+            <td class="cell-muted">{b.protocols.join(' / ')}</td>
+            <td>
+              <div class="cell-actions">
+                <a href={`/brands/${b.slug}/`} class="btn btn-sm btn-secondary">查看品牌详情</a>
+                <a href={b.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">立即注册</a>
+              </div>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Mobile Cards -->
+  <div class="mobile-brand-cards">
+    {brands.map((b) => (
+      <article class="manga-card mobile-brand-card">
+        <div class="mbc-head">
+          <div class="b-brand-cell">
+            <BrandLogoMark brand={b} size="sm" />
+            <div>
+              <h3><a href={`/brands/${b.slug}/`}>{b.name}</a></h3>
+              <span class="b-code">{b.englishName} · {b.tierLabel}</span>
+            </div>
+          </div>
+        </div>
+        <div class="mbc-rows">
+          <div><strong>线路：</strong>{b.lineType}</div>
+          <div><strong>月付参考：</strong>{b.monthlyPlans[0]?.price}</div>
+          <div><strong>协议：</strong>{b.protocols.join(' / ')}</div>
+        </div>
+        <div class="mbc-actions">
+          <a href={`/brands/${b.slug}/`} class="btn btn-sm btn-secondary">查看品牌详情</a>
+          <a href={b.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">立即注册 ↗</a>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  {showInteractiveCompare && (
+    <div class="interactive-compare manga-card" id="compare">
+      <div class="ic-head">
+        <h3>12家机场品牌两两横向对比工具</h3>
+        <p>选择任意两个品牌，同屏对照线路架构、节点规模、月付/年付/一次性参考套餐、协议与设备限制。</p>
+      </div>
+      <div class="ic-controls">
+        <label>
+          <span>品牌 A</span>
+          <select id="compare-brand-a" class="ic-select">
+            {brands.map((b, i) => (
+              <option value={b.slug} selected={i === 0}>{b.name}（{b.englishName}）</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>品牌 B</span>
+          <select id="compare-brand-b" class="ic-select">
+            {brands.map((b, i) => (
+              <option value={b.slug} selected={i === 1}>{b.name}（{b.englishName}）</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div class="ic-result" id="compare-result" aria-live="polite"></div>
+    </div>
+  )}
+</div>
+
+{showInteractiveCompare && (
+  <script define:vars={{ brandsData: brands }}>
+    (function () {
+      const selA = document.getElementById('compare-brand-a');
+      const selB = document.getElementById('compare-brand-b');
+      const out = document.getElementById('compare-result');
+      if (!selA || !selB || !out) return;
+
+      function renderCompare() {
+        const a = brandsData.find((x) => x.slug === selA.value) || brandsData[0];
+        const b = brandsData.find((x) => x.slug === selB.value) || brandsData[1];
+        if (!a || !b) return;
+
+        const rows = [
+          ['编辑定位', a.tierLabel, b.tierLabel],
+          ['线路架构', a.lineType, b.lineType],
+          ['节点规模', a.nodeCount, b.nodeCount],
+          ['流量倍率', a.trafficMultiplier, b.trafficMultiplier],
+          ['月付参考', `${a.monthlyPlans[0]?.price} / ${a.monthlyPlans[0]?.traffic}`, `${b.monthlyPlans[0]?.price} / ${b.monthlyPlans[0]?.traffic}`],
+          ['年付参考', `${a.annualPlans[0]?.price}`, `${b.annualPlans[0]?.price}`],
+          ['一次性参考', `${a.lifetimePlans[0]?.price}`, `${b.lifetimePlans[0]?.price}`],
+          ['代理协议', a.protocols.join(' / '), b.protocols.join(' / ')],
+          ['设备限制', a.deviceLimit, b.deviceLimit],
+          ['参考优惠码', a.referenceCoupon, b.referenceCoupon],
+          ['核对日期', a.lastVerifiedAt, b.lastVerifiedAt],
+        ];
+
+        out.innerHTML = `
+          <div class="table-scroll">
+            <table class="ic-table">
+              <thead>
+                <tr>
+                  <th>对比维度</th>
+                  <th><a href="/brands/${a.slug}/">${a.name} (${a.englishName})</a></th>
+                  <th><a href="/brands/${b.slug}/">${b.name} (${b.englishName})</a></th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(([label, va, vb]) => `<tr><td><strong>${label}</strong></td><td>${va}</td><td>${vb}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      selA.addEventListener('change', renderCompare);
+      selB.addEventListener('change', renderCompare);
+      renderCompare();
+    })();
+  </script>
+)}
+
+<style>
+  .comparison-caption { font-size: 0.84rem; color: var(--ink-muted); margin-bottom: 0.8rem; }
+  .comparison-table-wrap { overflow: hidden; }
+  .brand-table { width: 100%; min-width: 820px; font-size: 0.85rem; }
+  .brand-table thead th {
+    background: var(--bg-cream);
+    padding: 0.78rem 0.85rem;
+    text-align: left;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .brand-table tbody td {
+    padding: 0.78rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .brand-table tbody tr:last-child td { border-bottom: none; }
+  .brand-table tbody tr.row-featured { background: var(--brand-mint-soft); }
+  .b-brand-cell { display: flex; align-items: center; gap: 0.65rem; }
+  .b-name-link { display: block; font-weight: 800; font-size: 0.94rem; color: var(--ink); }
+  .b-name-link:hover { color: var(--brand-mint-text); }
+  .b-code { font-size: 0.72rem; color: var(--ink-muted); }
+  .plan-mini-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 0.8rem; color: var(--ink-soft); }
+  .cell-muted { color: var(--ink-soft); font-size: 0.82rem; }
+  .cell-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+  .mobile-brand-cards { display: none; gap: 0.85rem; }
+  .mobile-brand-card { padding: 1.05rem; }
+  .mbc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; }
+  .mbc-head h3 { margin: 0; font-size: 1.02rem; }
+  .mbc-rows { display: grid; gap: 0.25rem; font-size: 0.82rem; color: var(--ink-soft); margin-bottom: 0.8rem; }
+  .mbc-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+  .interactive-compare { margin-top: 1.8rem; padding: 1.35rem; }
+  .ic-head h3 { margin-bottom: 0.3rem; }
+  .ic-head p { font-size: 0.86rem; margin-bottom: 1rem; }
+  .ic-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+  .ic-controls label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.82rem; font-weight: 700; }
+  .ic-select {
+    padding: 0.56rem 0.8rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-cream);
+    font-size: 0.89rem;
+    font-weight: 600;
+  }
+  :global(.ic-table) { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; font-size: 0.85rem; }
+  :global(.ic-table th) { background: var(--bg-cream); padding: 0.66rem 0.82rem; text-align: left; border-bottom: 1px solid var(--border); }
+  :global(.ic-table td) { padding: 0.64rem 0.82rem; border-bottom: 1px solid var(--border); }
+
+  @media (max-width: 820px) {
+    .comparison-table-wrap { display: none; }
+    .mobile-brand-cards { display: grid; }
+    .ic-controls { grid-template-columns: 1fr; }
+  }
+</style>

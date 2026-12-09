@@ -1,0 +1,280 @@
+---
+import BrandLogoMark from '@components/Brands/BrandLogoMark.astro';
+import { FEATURED_PRIMARY } from '@data/brands/index';
+
+const hotTopics = [
+  { label: '2026梯子推荐', href: '/2026/', tag: '热' },
+  { label: '机场推荐专题', href: '/airport-recommendation/' },
+  { label: 'Clash机场推荐', href: '/clash-airport/' },
+  { label: '稳定梯子推荐', href: '/stable-airport/' },
+  { label: '12家机场大全', href: '/brands/' },
+  { label: 'Clash新手教程', href: '/clash-guide/' },
+  { label: '节点超时排查', href: '/articles/clash-node-timeout-fix/' },
+  { label: 'AI连接指南', href: '/articles/chatgpt-gemini-connection-troubleshooting/' },
+];
+
+const beginnerLinks = [
+  { label: '什么是梯子与如何选购', href: '/articles/2026-ladder-recommendation-guide/' },
+  { label: '什么是机场与套餐结构', href: '/articles/2026-airport-recommendation-guide/' },
+  { label: 'Clash怎么导入订阅', href: '/articles/clash-verge-rev-subscription-import/' },
+  { label: '新手如何选机场不踩坑', href: '/articles/monthly-airport-recommendation/' },
+  { label: '手机 iPhone 如何使用', href: '/articles/iphone-shadowrocket-subscription-import/' },
+  { label: 'Windows 11 如何使用', href: '/articles/windows-11-clash-verge-rev-install/' },
+];
+
+const recommendedReads = [
+  { label: '2026梯子推荐完整指南', href: '/articles/2026-ladder-recommendation-guide/' },
+  { label: '2026机场推荐怎么选', href: '/articles/2026-airport-recommendation-guide/' },
+  { label: 'Clash机场与普通机场区别', href: '/articles/clash-airport-vs-normal-airport/' },
+  { label: 'Mihomo 内核客户端入门', href: '/articles/what-is-mihomo-core/' },
+  { label: 'Clash节点超时怎么办', href: '/articles/clash-node-timeout-fix/' },
+  { label: '便宜梯子与平价机场推荐', href: '/articles/cheap-ladder-recommendation/' },
+];
+
+const keywordLinks = [
+  { label: '梯子推荐', href: '/ladder/' },
+  { label: '2026梯子推荐', href: '/2026/' },
+  { label: '机场推荐', href: '/airport-recommendation/' },
+  { label: 'Clash机场', href: '/clash-airport/' },
+  { label: 'Clash教程', href: '/clash-guide/' },
+  { label: '稳定机场', href: '/stable-airport/' },
+  { label: '机场套餐', href: '/brands/#compare' },
+  { label: '网络指南', href: '/network/' },
+];
+---
+
+<aside class="left-rail" aria-label="左侧导航与专题辅助区">
+  <!-- 1. 站内主推品牌卡（小型） -->
+  <section class="manga-card rail-box rail-featured">
+    <div class="rb-kicker">
+      <span class="rb-dot"></span>
+      <span>站内主推 · 第一推荐</span>
+    </div>
+    <div class="rf-brand">
+      <BrandLogoMark brand={FEATURED_PRIMARY} size="sm" />
+      <div>
+        <a href={`/brands/${FEATURED_PRIMARY.slug}/`} class="rf-name">{FEATURED_PRIMARY.name}</a>
+        <span class="rf-en">{FEATURED_PRIMARY.englishName}</span>
+      </div>
+    </div>
+    <p class="rf-desc">全线 IPLC 专线与 1x 倍率参考定位，不限同时在线设备数，月付参考 ¥22 起。</p>
+    <div class="rf-actions">
+      <a href={`/brands/${FEATURED_PRIMARY.slug}/`} class="btn btn-sm btn-secondary">查看详情</a>
+      <a href={FEATURED_PRIMARY.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ink">立即注册</a>
+    </div>
+  </section>
+
+  <!-- 2. 热门专题导航 -->
+  <section class="manga-card rail-box">
+    <h3 class="rail-title">热门专题导航</h3>
+    <ul class="rail-topic-list">
+      {hotTopics.map((t) => (
+        <li>
+          <a href={t.href} class="rail-topic-link">
+            <span>{t.label}</span>
+            {t.tag ? <span class="rt-hot">{t.tag}</span> : <span class="rt-arr">›</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 3. 新手先看 -->
+  <section class="manga-card rail-box">
+    <h3 class="rail-title">新手先看</h3>
+    <ul class="rail-simple-list">
+      {beginnerLinks.map((b, i) => (
+        <li>
+          <span class="rs-step">0{i + 1}</span>
+          <a href={b.href}>{b.label}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 4. 站内推荐阅读 -->
+  <section class="manga-card rail-box">
+    <h3 class="rail-title">站内推荐阅读</h3>
+    <ul class="rail-bullet-list">
+      {recommendedReads.map((r) => (
+        <li><a href={r.href}>{r.label}</a></li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 5. 关键词入口标签组 -->
+  <section class="manga-card rail-box">
+    <h3 class="rail-title">关键词快捷入口</h3>
+    <div class="rail-tags">
+      {keywordLinks.map((k) => (
+        <a href={k.href} class="rail-tag">{k.label}</a>
+      ))}
+    </div>
+  </section>
+</aside>
+
+<style>
+  .left-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .rail-box {
+    padding: 0.95rem 1rem;
+  }
+  .rail-featured {
+    background: var(--brand-mint-soft);
+    border-color: var(--brand-mint);
+  }
+  .rb-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--brand-mint-text);
+    margin-bottom: 0.55rem;
+  }
+  .rb-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--brand-mint-text);
+  }
+  .rf-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+  .rf-name {
+    display: block;
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .rf-name:hover { color: var(--brand-mint-text); }
+  .rf-en { font-size: 0.7rem; color: var(--ink-muted); }
+  .rf-desc {
+    margin: 0 0 0.75rem;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .rf-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .rf-actions .btn { padding: 0.4rem 0.5rem; font-size: 0.77rem; }
+
+  .rail-title {
+    font-size: 0.88rem;
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.42rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
+  }
+  .rail-topic-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .rail-topic-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.36rem 0.52rem;
+    border-radius: var(--radius-xs);
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .rail-topic-link:hover {
+    background: var(--brand-mint-soft);
+    color: var(--ink);
+  }
+  .rt-hot {
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 0.08rem 0.36rem;
+    border-radius: 4px;
+    background: var(--accent-peach);
+    color: var(--ink);
+  }
+  .rt-arr { color: var(--ink-muted); font-size: 0.9rem; }
+
+  .rail-simple-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.48rem;
+  }
+  .rail-simple-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    font-size: 0.81rem;
+    line-height: 1.45;
+  }
+  .rs-step {
+    flex: none;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 0.1rem 0.34rem;
+    border-radius: 4px;
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    color: var(--brand-mint-text);
+    margin-top: 1px;
+  }
+  .rail-simple-list a,
+  .rail-bullet-list a { color: var(--ink-soft); }
+  .rail-simple-list a:hover,
+  .rail-bullet-list a:hover { color: var(--brand-mint-text); }
+
+  .rail-bullet-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.46rem;
+    font-size: 0.81rem;
+    line-height: 1.45;
+  }
+  .rail-bullet-list li {
+    position: relative;
+    padding-left: 0.8rem;
+  }
+  .rail-bullet-list li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: var(--brand-mint-text);
+    font-weight: 800;
+  }
+
+  .rail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .rail-tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.22rem 0.54rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+  }
+  .rail-tag:hover {
+    background: var(--brand-mint-soft);
+    border-color: var(--brand-mint);
+    color: var(--ink);
+  }
+</style>

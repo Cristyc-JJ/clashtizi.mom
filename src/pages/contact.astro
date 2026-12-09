@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Navigation/Breadcrumbs.astro';
+import { SITE_CONFIG } from '@data/site';
+import { buildBreadcrumbSchema } from '@data/schema';
+
+const breadcrumbs = [{ label: '联系我们' }];
+---
+
+<BaseLayout
+  title="联系我们｜资料纠错、教程建议与站点反馈"
+  description="联系 Clash梯子（clashtizi.mom）编辑部：提交品牌套餐数据更正、客户端教程更新建议或网络故障排查投稿。"
+  canonicalPath="/contact/"
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <section class="section">
+    <div class="container container-narrow">
+      <Breadcrumbs items={breadcrumbs} />
+      <article class="manga-card info-page prose">
+        <span class="manga-badge manga-badge-sky">CONTACT · 联系编辑部</span>
+        <h1>联系 Clash梯子 编辑部</h1>
+        <p>欢迎就以下事项与我们取得联系，编辑部会在核实信息后于站内更新日志中同步体现：</p>
+        <ul>
+          <li><strong>品牌资料与价格更正：</strong>如果您发现某品牌套餐价格、周期或客户端兼容信息发生变化，欢迎提供核实依据。</li>
+          <li><strong>客户端版本适配：</strong>Clash Verge Rev、FlClash、Clash Mi、Shadowrocket 等工具界面变动时，欢迎提醒我们同步更新截图与步骤。</li>
+          <li><strong>故障案例补充：</strong>遇到站内尚未收录的网络异常或 AI 连接报错，可附上错误日志（注意隐去个人订阅链接与密钥）。</li>
+        </ul>
+        <div class="contact-box">
+          <p><strong>编辑部联系邮箱：</strong><code>{SITE_CONFIG.contactEmail}</code></p>
+          <p><strong>安全提示：</strong>发送反馈时请勿在邮件中附带您的完整订阅链接（Subscription URL）、账户密码或个人隐私凭证。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .info-page { padding: 2rem 2.2rem; background: var(--bg-paper); }
+  .info-page h1 { margin-top: 0.7rem; }
+  .contact-box {
+    margin-top: 1.25rem;
+    padding: 1rem 1.2rem;
+    background: var(--brand-mint-soft);
+    border: 1px solid var(--brand-mint);
+    border-radius: var(--radius-sm);
+  }
+  .contact-box p:last-child { margin-bottom: 0; }
+</style>

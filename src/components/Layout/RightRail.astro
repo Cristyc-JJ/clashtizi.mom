@@ -1,0 +1,257 @@
+---
+import BrandLogoMark from '@components/Brands/BrandLogoMark.astro';
+import { AIRPORT_BRANDS } from '@data/brands/index';
+
+const topThree = AIRPORT_BRANDS.slice(0, 3);
+
+const recentUpdates = [
+  { text: '边缘节点品牌资料与套餐参考已更新', href: '/brands/bianyuanjiedian/', date: '12-08' },
+  { text: '极连云套餐页与 150+ 节点说明已补充', href: '/brands/jilianyun/', date: '12-08' },
+  { text: '光年梯详情页与 Hysteria 2 协议已完善', href: '/brands/guangnianti/', date: '12-08' },
+  { text: '2026机场推荐专题与横向对比已更新', href: '/airport-recommendation/', date: '12-08' },
+  { text: 'Clash Verge Rev 客户端教程已补充', href: '/articles/windows-11-clash-verge-rev-install/', date: '12-08' },
+];
+
+const quickFaqs = [
+  { q: '机场和梯子有什么区别？', href: '/faq/' },
+  { q: 'Clash机场是什么意思？', href: '/articles/clash-airport-vs-normal-airport/' },
+  { q: '边缘节点适合哪些用户？', href: '/brands/bianyuanjiedian/#scenarios' },
+  { q: '便宜机场能买吗？', href: '/articles/cheap-ladder-recommendation/' },
+  { q: '新手应该先看什么？', href: '/clash-guide/' },
+];
+
+const microKnowledge = [
+  { term: 'IPLC 是什么', desc: '跨境内网物理专线，不经公网出口拥堵链路。', href: '/articles/iplc-iepl-relay-difference/' },
+  { term: 'IEPL 是什么', desc: '基于以太网封装的跨境专线，延迟与抖动较稳定。', href: '/articles/iplc-iepl-relay-difference/' },
+  { term: '1x 倍率是什么意思', desc: '用 1GB 计 1GB，无额外加倍流量损耗。', href: '/articles/airport-traffic-multiplier-bandwidth-guide/' },
+  { term: 'Clash 支持哪些协议', desc: '主流支持 SS、Trojan、V2Ray、VLESS、Hysteria 2。', href: '/learn/' },
+  { term: 'Mihomo 是什么', desc: '原 Clash.Meta 开源内核，现代客户端核心引擎。', href: '/articles/what-is-mihomo-core/' },
+];
+---
+
+<aside class="right-rail" aria-label="右侧榜单与知识辅助区">
+  <!-- 1. 本期推荐榜 -->
+  <section class="manga-card rail-box">
+    <div class="rr-head">
+      <h3 class="rail-title">本期推荐榜</h3>
+      <span class="rr-sub">编辑顺序</span>
+    </div>
+    <ol class="top3-list">
+      {topThree.map((b, idx) => (
+        <li>
+          <a href={`/brands/${b.slug}/`} class:list={['top3-item', { 'is-first': idx === 0 }]}>
+            <span class="top3-rank">TOP{idx + 1}</span>
+            <BrandLogoMark brand={b} size="sm" />
+            <div class="top3-info">
+              <strong>{b.name}</strong>
+              <span>{b.englishName}</span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- 2. 12家机场速查卡 -->
+  <section class="manga-card rail-box">
+    <div class="rr-head">
+      <h3 class="rail-title">12家机场速查</h3>
+      <a href="/brands/" class="rr-more">对比 →</a>
+    </div>
+    <div class="quick-brand-grid">
+      {AIRPORT_BRANDS.map((b) => (
+        <a href={`/brands/${b.slug}/`} class:list={['qb-btn', { 'is-top': b.recommendationLevel === '主推' }]}>
+          {b.name}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 3. 最近更新板块 -->
+  <section class="manga-card rail-box">
+    <h3 class="rail-title">最近更新</h3>
+    <ul class="update-list">
+      {recentUpdates.map((u) => (
+        <li>
+          <span class="u-date">{u.date}</span>
+          <a href={u.href}>{u.text}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 4. 热门问题 FAQ 速览 -->
+  <section class="manga-card rail-box">
+    <div class="rr-head">
+      <h3 class="rail-title">热门 FAQ 速览</h3>
+      <a href="/faq/" class="rr-more">更多 →</a>
+    </div>
+    <ul class="faq-quick-list">
+      {quickFaqs.map((f) => (
+        <li><a href={f.href}>{f.q}</a></li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 5. 节点 / 协议小知识 -->
+  <section class="manga-card rail-box">
+    <h3 class="rail-title">节点与协议小知识</h3>
+    <dl class="mk-list">
+      {microKnowledge.map((k) => (
+        <div class="mk-item">
+          <dt><a href={k.href}>{k.term}</a></dt>
+          <dd>{k.desc}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <!-- 6. 行动入口卡 -->
+  <section class="manga-card rail-box surface-blue">
+    <h3 class="rail-title">站内快捷行动</h3>
+    <div class="cta-stack">
+      <a href="/brands/" class="btn btn-sm btn-secondary">查看12家机场大全</a>
+      <a href="/brands/bianyuanjiedian/" class="btn btn-sm btn-primary">查看边缘节点详情</a>
+      <a href="/airport-recommendation/" class="btn btn-sm btn-secondary">查看机场推荐专题</a>
+      <a href="/clash-guide/" class="btn btn-sm btn-secondary">查看Clash教程</a>
+    </div>
+  </section>
+</aside>
+
+<style>
+  .right-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .rail-box { padding: 0.95rem 1rem; }
+  .rr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.42rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .rr-head .rail-title { margin: 0; padding: 0; border: none; }
+  .rail-title {
+    font-size: 0.88rem;
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.42rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
+  }
+  .rr-sub { font-size: 0.7rem; color: var(--ink-muted); }
+  .rr-more { font-size: 0.74rem; font-weight: 700; color: var(--brand-mint-text); }
+
+  .top3-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .top3-item {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+  }
+  .top3-item.is-first {
+    background: var(--brand-mint-soft);
+    border-color: var(--brand-mint);
+  }
+  .top3-item:hover { border-color: var(--ink-soft); }
+  .top3-rank {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--brand-mint-text);
+    min-width: 32px;
+  }
+  .top3-info { display: flex; flex-direction: column; line-height: 1.2; }
+  .top3-info strong { font-size: 0.85rem; color: var(--ink); }
+  .top3-info span { font-size: 0.69rem; color: var(--ink-muted); }
+
+  .quick-brand-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+  .qb-btn {
+    text-align: center;
+    padding: 0.34rem 0.4rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .qb-btn.is-top {
+    background: var(--brand-mint-soft);
+    border-color: var(--brand-mint);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .qb-btn:hover { background: var(--brand-mint-soft); color: var(--ink); }
+
+  .update-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    line-height: 1.42;
+  }
+  .update-list li { display: flex; gap: 0.45rem; align-items: flex-start; }
+  .u-date {
+    flex: none;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.1rem 0.34rem;
+    border-radius: 4px;
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    color: var(--ink-muted);
+    margin-top: 1px;
+  }
+  .update-list a { color: var(--ink-soft); }
+  .update-list a:hover { color: var(--brand-mint-text); }
+
+  .faq-quick-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+  }
+  .faq-quick-list a {
+    display: block;
+    padding: 0.34rem 0.5rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg-cream);
+    color: var(--ink-soft);
+  }
+  .faq-quick-list a:hover { background: var(--brand-mint-soft); color: var(--ink); }
+
+  .mk-list { margin: 0; display: grid; gap: 0.5rem; }
+  .mk-item {
+    padding: 0.48rem 0.58rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+  }
+  .mk-item dt { font-size: 0.8rem; font-weight: 700; margin-bottom: 2px; }
+  .mk-item dt a:hover { color: var(--brand-mint-text); }
+  .mk-item dd { margin: 0; font-size: 0.75rem; color: var(--ink-muted); line-height: 1.45; }
+
+  .cta-stack { display: grid; gap: 0.42rem; }
+  .cta-stack .btn { width: 100%; justify-content: center; }
+</style>

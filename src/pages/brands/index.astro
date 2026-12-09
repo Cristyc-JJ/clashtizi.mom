@@ -1,0 +1,159 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Navigation/Breadcrumbs.astro';
+import BrandLogoMark from '@components/Brands/BrandLogoMark.astro';
+import BrandComparisonTable from '@components/Comparison/BrandComparisonTable.astro';
+import Top3Compare from '@components/Blocks/Top3Compare.astro';
+import MiniGlossaryAndPitfalls from '@components/Blocks/MiniGlossaryAndPitfalls.astro';
+import { AIRPORT_BRANDS } from '@data/brands/index';
+import { buildBreadcrumbSchema, buildCollectionSchema, buildItemListSchema } from '@data/schema';
+
+const breadcrumbs = [{ label: '机场品牌大全' }];
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildCollectionSchema(
+    '机场品牌大全（12家完整收录与横向对比）',
+    'Clash梯子正式收录的 12 家机场品牌大全，包含边缘节点、极连云、光年梯、速界、快狸、可信云、云界线、大佬云、环球梯、闪电鼠、榴莲云、神行加速。',
+    '/brands/'
+  ),
+  buildItemListSchema(
+    '12家收录机场品牌',
+    AIRPORT_BRANDS.map((b) => ({ name: b.name, url: `/brands/${b.slug}/` }))
+  ),
+];
+---
+
+<BaseLayout
+  title="机场品牌大全（12家收录）｜边缘节点、极连云、光年梯等静态资料与对比"
+  description="Clash梯子机场品牌大全：完整收录边缘节点、极连云、光年梯、速界、快狸、可信云、云界线、大佬云、环球梯、闪电鼠、榴莲云、神行加速 12 家机场档案与注册入口。"
+  canonicalPath="/brands/"
+  schemas={schemas}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={breadcrumbs} />
+
+      <div class="hub-banner manga-card">
+        <span class="section-kicker">BRAND DIRECTORY · 12家机场完整收录</span>
+        <h1>机场品牌大全与静态资料对比中心</h1>
+        <p>
+          完整收录 {AIRPORT_BRANDS.length} 家机场品牌档案，按本站编辑推荐与收录顺序（边缘节点 → 极连云 → 光年梯 → 其余 9 家）统一排列。所有套餐均按「月付 → 年付 → 一次性」结构展示，未获取原始价格与测速数据的字段均如实标注「待补充 / 待实测」。
+        </p>
+      </div>
+
+      <div class="brand-cards-grid">
+        {AIRPORT_BRANDS.map((b) => (
+          <article class:list={['manga-card manga-card-interactive brand-card', { 'is-featured': b.recommendationLevel === '主推' }]}>
+            <div class="bc-head">
+              <div class="bc-id">
+                <BrandLogoMark brand={b} size="md" />
+                <div>
+                  <div class="bc-meta">
+                    <span class:list={['manga-badge', b.recommendationLevel === '主推' ? 'manga-badge-mint' : b.recommendationLevel === '次推' ? 'manga-badge-blue' : '']}>
+                      #{b.displayOrder} · {b.tierLabel}
+                    </span>
+                    <span class="manga-badge">{b.englishName}</span>
+                  </div>
+                  <h2><a href={`/brands/${b.slug}/`}>{b.name}</a></h2>
+                </div>
+              </div>
+            </div>
+            <p class="bc-summary">{b.shortDescription}</p>
+            <div class="bc-specs">
+              <div><strong>线路与节点：</strong>{b.lineType} · {b.nodeCount}</div>
+              <div><strong>月付参考：</strong>{b.monthlyPlans[0]?.price}（{b.monthlyPlans[0]?.traffic}）</div>
+              <div><strong>代理协议：</strong>{b.protocols.join(' / ')}</div>
+            </div>
+            <div class="bc-actions">
+              <a href={`/brands/${b.slug}/`} class="btn btn-sm btn-secondary">查看品牌详情</a>
+              <a
+                href={b.registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class:list={['btn btn-sm', b.recommendationLevel === '主推' ? 'btn-ink' : 'btn-primary']}
+              >
+                立即注册 ↗
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="section-compact">
+        <Top3Compare />
+      </div>
+
+      <div class="section-compact">
+        <h2>全站 12 家机场静态对比表与两两对比工具</h2>
+        <BrandComparisonTable showInteractiveCompare={true} />
+        <MiniGlossaryAndPitfalls />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hub-banner {
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.85rem;
+  }
+  .hub-banner h1 { margin: 0.25rem 0 0.6rem; }
+  .hub-banner p { margin: 0; max-width: 780px; font-size: 0.94rem; }
+
+  .brand-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+    margin-bottom: 2.5rem;
+  }
+  .brand-card {
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .brand-card.is-featured {
+    border: 1.5px solid var(--brand-mint);
+  }
+  .bc-id {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .bc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.25rem;
+  }
+  .bc-id h2 { margin: 0; font-size: 1.24rem; }
+  .bc-id h2 a:hover { color: var(--brand-mint-text); }
+  .bc-summary {
+    margin: 0;
+    font-size: 0.88rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .bc-specs {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    background: var(--bg-cream);
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border);
+  }
+  .bc-actions {
+    margin-top: auto;
+    display: flex;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 760px) {
+    .brand-cards-grid { grid-template-columns: 1fr; }
+    .hub-banner { padding: 1.3rem 1.15rem; }
+  }
+</style>

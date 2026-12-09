@@ -1,0 +1,37 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Navigation/Breadcrumbs.astro';
+import { SITE_CONFIG } from '@data/site';
+import { buildBreadcrumbSchema } from '@data/schema';
+
+const breadcrumbs = [{ label: '免责声明' }];
+---
+
+<BaseLayout
+  title="免责声明｜Clash梯子（clashtizi.mom）"
+  description="Clash梯子（clashtizi.mom）免责声明：关于技术教程适用边界、静态资料时效性与合法合规使用的说明。"
+  canonicalPath="/disclaimer/"
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <section class="section">
+    <div class="container container-narrow">
+      <Breadcrumbs items={breadcrumbs} />
+      <article class="manga-card info-page prose">
+        <span class="manga-badge manga-badge-peach">DISCLAIMER · 免责声明</span>
+        <h1>免责声明</h1>
+        <p>最后更新日期：{SITE_CONFIG.lastUpdated}</p>
+        <h2>1. 技术科普与信息参考性质</h2>
+        <p>Clash梯子（clashtizi.mom）发布的全部文章、客户端安装步骤、YAML 示例配置、品牌资料档案与故障排查指南均仅作网络技术交流与信息参考使用。</p>
+        <h2>2. 资料时效性与核实状态</h2>
+        <p>网络服务套餐价格、节点地区与客户端版本可能随时调整。本站已尽量注明更新日期与核实状态（如「待核实 / 待实测」），但不对外部服务变更造成的短期差异承担连带责任。建议读者在购买任何服务前先核对官方最新说明，并优先从月付小额试错开始。</p>
+        <h2>3. 合法合规使用提醒</h2>
+        <p>请所有读者严格遵守所在国家与地区的法律法规，合理、合法地学习与使用计算机网络技术工具。</p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .info-page { padding: 2rem 2.2rem; background: var(--bg-paper); }
+  .info-page h1 { margin-top: 0.7rem; }
+</style>

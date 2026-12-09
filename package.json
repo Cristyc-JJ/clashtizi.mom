@@ -1,0 +1,21 @@
+{
+  "name": "clashtizi-mom",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Clash梯子（clashtizi.mom）— 梯子推荐、机场推荐、Clash机场评测与网络技术知识博客",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4321",
+    "build": "astro build && npx pagefind --site dist --output-subdir pagefind",
+    "build:astro": "astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4321",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.3.0",
+    "astro": "^5.7.0"
+  },
+  "devDependencies": {
+    "pagefind": "^1.3.0",
+    "typescript": "^5.8.0"
+  }
+}

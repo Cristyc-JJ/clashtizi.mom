@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import TopicHub from '@components/Hub/TopicHub.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) => a.data.category === 'Clash机场' || a.id === 'clash-complete-beginner-guide' || a.id === 'what-is-mihomo-core');
+---
+
+<TopicHub
+  title="2026 Clash机场推荐｜支持Clash与Mihomo订阅的机场选择指南"
+  h1="2026 Clash机场推荐：支持Clash与Mihomo订阅的机场选择指南"
+  description="专门面向 Clash Verge Rev、FlClash、Clash Mi 等客户端用户，解析 Clash 机场与普通机场的区别、Mihomo 协议支持与订阅配置要点。"
+  kicker="CLASH AIRPORT · Clash机场一级专栏"
+  canonicalPath="/clash-airport/"
+  breadcrumbLabel="Clash机场"
+  accent="lavender"
+  directAnswer="优质的 Clash 机场不仅要提供标准 YAML 订阅链接，还应针对 Mihomo 内核做好规则分组、自动测速（url-test）与 DNS 防泄漏配置，减少用户手动修改配置文件的负担。"
+  articles={articles}
+  allArticles={all}
+  showBrands={true}
+  quickLinks={[
+    { label: '2026 Clash机场推荐指南', href: '/articles/2026-clash-airport-recommendation/' },
+    { label: '支持Mihomo的机场怎么选', href: '/articles/how-to-choose-mihomo-airport/' },
+    { label: 'Clash完整入门教程', href: '/clash-guide/' },
+  ]}
+/>

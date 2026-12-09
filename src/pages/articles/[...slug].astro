@@ -1,0 +1,496 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Navigation/Breadcrumbs.astro';
+import Sidebar from '@components/Sidebar/Sidebar.astro';
+import FaqAccordion from '@components/FAQ/FaqAccordion.astro';
+import ArticleCard from '@components/Cards/ArticleCard.astro';
+import { getBrandBySlug } from '@data/brands/index';
+import { buildArticleSchema, buildBreadcrumbSchema, buildFaqSchema } from '@data/schema';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article, allArticles: articles },
+  }));
+}
+
+const { article, allArticles } = Astro.props;
+const { Content, headings } = await render(article);
+const { data, id } = article;
+
+const categoryHrefMap: Record<string, string> = {
+  梯子推荐: '/ladder/',
+  机场推荐: '/airport-recommendation/',
+  Clash机场: '/clash-airport/',
+  品牌档案: '/brands/',
+  客户端教程: '/clients/',
+  网络指南: '/network/',
+  故障课堂: '/fix/',
+};
+const catHref = categoryHrefMap[data.category] || '/network/';
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+// Prev / Next in sorted list
+const ordered = [...allArticles].sort((a, b) => a.id.localeCompare(b.id));
+const currentIndex = ordered.findIndex((a) => a.id === id);
+const prevArticle = currentIndex > 0 ? ordered[currentIndex - 1] : null;
+const nextArticle = currentIndex >= 0 && currentIndex < ordered.length - 1 ? ordered[currentIndex + 1] : null;
+
+// Related articles by same category or overlapping tags
+const related = allArticles
+  .filter((a) => a.id !== id)
+  .map((a) => {
+    let score = 0;
+    if (a.data.category === data.category) score += 3;
+    for (const t of a.data.tags) {
+      if (data.tags.includes(t)) score += 1;
+    }
+    return { a, score };
+  })
+  .sort((x, y) => y.score - x.score)
+  .slice(0, 3)
+  .map((x) => x.a);
+
+const linkedBrand = data.brandSlug ? getBrandBySlug(data.brandSlug) : undefined;
+
+const breadcrumbs = [
+  { label: data.category, href: catHref },
+  { label: data.title },
+];
+
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildArticleSchema({
+    title: data.title,
+    description: data.description,
+    path: `/articles/${id}/`,
+    publishedAt: data.publishedAt,
+    updatedAt: data.updatedAt,
+    category: data.category,
+    schemaType: data.schemaType,
+  }),
+  buildFaqSchema(data.faqs),
+].filter(Boolean) as Record<string, unknown>[];
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  canonicalPath={`/articles/${id}/`}
+  ogType="article"
+  schemas={schemas}
+  showReadingProgress={true}
+>
+  <div class="article-page-wrap">
+    <div class="container">
+      <Breadcrumbs items={breadcrumbs} />
+
+      <div class="article-layout">
+        <!-- Main Editorial Column -->
+        <article class="article-main manga-card">
+          <header class="article-header">
+            <div class="ah-badges">
+              <a href={catHref} class="manga-badge manga-badge-mint">{data.category}</a>
+              <span class="verify-tag">{data.verificationStatus}</span>
+              <span class="manga-badge">约 {data.readingMinutes} 分钟阅读</span>
+            </div>
+
+            <h1>{data.title}</h1>
+            <p class="ah-desc">{data.description}</p>
+
+            <div class="ah-meta">
+              <span>发布日期：{data.publishedAt}</span>
+              <span>最后更新：{data.updatedAt}</span>
+              <span>资料来源：{data.sourceNote}</span>
+            </div>
+
+            <!-- Direct Answer Box (GEO / AEO) -->
+            <div class="direct-answer-box">
+              <div class="da-title">核心结论速览</div>
+              <p>{data.directAnswer}</p>
+            </div>
+
+            <!-- Linked Brand Quick Card if Brand Profile -->
+            {linkedBrand && (
+              <div class="brand-quick-panel">
+                <div class="bqp-head">
+                  <strong>{linkedBrand.name}（{linkedBrand.englishName}）· 品牌数据库摘要</strong>
+                  <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                    <a href={`/brands/${linkedBrand.slug}/`} class="btn btn-sm btn-secondary">查看品牌详情</a>
+                    <a href={linkedBrand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">立即注册 ↗</a>
+                  </div>
+                </div>
+                <div class="bqp-grid">
+                  <div><span>编辑定位：</span>{linkedBrand.tierLabel}</div>
+                  <div><span>线路资料：</span>{linkedBrand.lineType}</div>
+                  <div><span>核验状态：</span>{linkedBrand.verificationStatus}</div>
+                  <div><span>核对日期：</span>{linkedBrand.lastVerifiedAt}</div>
+                </div>
+              </div>
+            )}
+          </header>
+
+          <!-- Mobile TOC -->
+          {tocHeadings.length > 0 && (
+            <details class="mobile-toc">
+              <summary>展开本文目录（{tocHeadings.length} 节）</summary>
+              <ul>
+                {tocHeadings.map((h) => (
+                  <li class:list={[`toc-d-${h.depth}`]}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+          <!-- Markdown Body -->
+          <div class="prose article-prose" id="article-prose">
+            <Content />
+          </div>
+
+          <!-- Tags -->
+          {data.tags.length > 0 && (
+            <div class="article-tags-row">
+              <span class="tags-label">相关标签：</span>
+              {data.tags.map((tag) => (
+                <a href={`/search/?tag=${encodeURIComponent(tag)}`} class="tag-pill">#{tag}</a>
+              ))}
+            </div>
+          )}
+
+          <!-- Article FAQ -->
+          {data.faqs.length > 0 && (
+            <section class="article-faq-section">
+              <h2>本文常见问题 FAQ</h2>
+              <FaqAccordion items={data.faqs} compact={true} />
+            </section>
+          )}
+
+          <!-- Prev / Next Navigation -->
+          <nav class="prev-next-nav" aria-label="上下篇导航">
+            {prevArticle ? (
+              <a href={`/articles/${prevArticle.id}/`} class="pn-card">
+                <span class="pn-dir">← 上一篇</span>
+                <strong>{prevArticle.data.title}</strong>
+              </a>
+            ) : <div />}
+            {nextArticle ? (
+              <a href={`/articles/${nextArticle.id}/`} class="pn-card pn-next">
+                <span class="pn-dir">下一篇 →</span>
+                <strong>{nextArticle.data.title}</strong>
+              </a>
+            ) : <div />}
+          </nav>
+        </article>
+
+        <!-- Right Sticky TOC + Sidebar -->
+        <div class="article-right-col">
+          {tocHeadings.length > 0 && (
+            <nav class="manga-card desktop-toc" aria-label="文章目录">
+              <h3 class="toc-title">本文目录导航</h3>
+              <ul class="toc-list" id="desktop-toc-list">
+                {tocHeadings.map((h) => (
+                  <li class:list={[`toc-d-${h.depth}`]}>
+                    <a href={`#${h.slug}`} class="toc-link" data-toc-slug={h.slug}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          <Sidebar articles={allArticles} />
+        </div>
+      </div>
+
+      <!-- Related Articles -->
+      {related.length > 0 && (
+        <section class="related-section">
+          <h2>延伸阅读与相关指南</h2>
+          <div class="related-grid">
+            {related.map((r) => <ArticleCard article={r} compact={true} />)}
+          </div>
+        </section>
+      )}
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    // 1. Add Copy buttons to code blocks (e.g., YAML / config snippets)
+    const prose = document.getElementById('article-prose');
+    if (prose) {
+      prose.querySelectorAll('pre').forEach((pre) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-code-btn';
+        btn.textContent = '复制示例配置';
+        btn.addEventListener('click', async () => {
+          const text = pre.querySelector('code')?.textContent || pre.textContent || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = '已复制 ✓';
+            setTimeout(() => (btn.textContent = '复制示例配置'), 1800);
+          } catch {
+            btn.textContent = '请手动选中复制';
+          }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // 2. TOC Active Highlight on Scroll
+    const tocLinks = Array.from(document.querySelectorAll('#desktop-toc-list .toc-link'));
+    if (tocLinks.length > 0) {
+      const headings = tocLinks
+        .map((a) => document.getElementById(a.getAttribute('data-toc-slug') || ''))
+        .filter(Boolean);
+
+      function updateActiveToc() {
+        let currentId = headings[0]?.id || '';
+        for (const h of headings) {
+          const rect = h.getBoundingClientRect();
+          if (rect.top <= 130) currentId = h.id;
+        }
+        tocLinks.forEach((a) => {
+          a.classList.toggle('active', a.getAttribute('data-toc-slug') === currentId);
+        });
+      }
+      window.addEventListener('scroll', updateActiveToc, { passive: true });
+      updateActiveToc();
+    }
+  })();
+</script>
+
+<style>
+  .article-page-wrap {
+    padding: 2rem 0 3.5rem;
+  }
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 250px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .article-main {
+    padding: 1.9rem 2.1rem;
+    background: var(--bg-paper);
+  }
+  .ah-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+  .article-header h1 {
+    margin-bottom: 0.7rem;
+  }
+  .ah-desc {
+    font-size: 0.96rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.95rem;
+  }
+  .ah-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    padding: 0.65rem 0.9rem;
+    background: var(--bg-cream);
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border);
+    margin-bottom: 1.2rem;
+  }
+  .direct-answer-box {
+    background: var(--brand-mint-soft);
+    border: 1px solid var(--brand-mint);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.15rem;
+    margin-bottom: 1.3rem;
+  }
+  .da-title {
+    font-weight: 800;
+    font-size: 0.86rem;
+    margin-bottom: 0.3rem;
+    color: var(--brand-mint-text);
+  }
+  .direct-answer-box p {
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.92rem;
+    line-height: 1.72;
+  }
+  .brand-quick-panel {
+    background: var(--accent-blue-soft);
+    border: 1px solid var(--accent-blue);
+    border-radius: var(--radius-sm);
+    padding: 0.95rem 1.1rem;
+    margin-bottom: 1.35rem;
+  }
+  .bqp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.7rem;
+  }
+  .bqp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem 1rem;
+    font-size: 0.84rem;
+  }
+  .bqp-grid span { font-weight: 700; }
+
+  :global(.copy-code-btn) {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.65rem;
+    padding: 0.22rem 0.62rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-paper);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  :global(.copy-code-btn:hover) {
+    background: var(--brand-mint-soft);
+    border-color: var(--brand-mint);
+  }
+
+  .mobile-toc {
+    display: none;
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem 1rem;
+    margin-bottom: 1.3rem;
+  }
+  .mobile-toc summary { font-weight: 700; cursor: pointer; }
+  .mobile-toc ul { margin: 0.6rem 0 0; padding-left: 1.1rem; font-size: 0.86rem; }
+
+  .article-tags-row {
+    margin-top: 1.8rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .tags-label { font-size: 0.84rem; font-weight: 700; color: var(--ink-muted); }
+  .tag-pill {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.22rem 0.62rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+  }
+  .tag-pill:hover { background: var(--brand-mint-soft); border-color: var(--brand-mint); }
+  .article-faq-section {
+    margin-top: 2rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--border);
+  }
+  .prev-next-nav {
+    margin-top: 1.8rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .pn-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.9rem 1.05rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-cream);
+    font-size: 0.86rem;
+  }
+  .pn-card:hover { background: var(--brand-mint-soft); border-color: var(--brand-mint); }
+  .pn-next { text-align: right; }
+  .pn-dir { font-size: 0.75rem; font-weight: 700; color: var(--ink-muted); }
+
+  .article-right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+  .desktop-toc {
+    position: sticky;
+    top: calc(var(--header-height) + 18px);
+    padding: 1.1rem;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+  .toc-title {
+    font-size: 0.92rem;
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.82rem;
+  }
+  .toc-d-3 { padding-left: 0.8rem; }
+  .toc-link {
+    display: block;
+    padding: 0.24rem 0.48rem;
+    border-radius: 6px;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .toc-link:hover,
+  .toc-link.active {
+    background: var(--brand-mint-soft);
+    color: var(--brand-mint-text);
+    font-weight: 700;
+  }
+
+  .related-section {
+    margin-top: 2.8rem;
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1rem;
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 1020px) {
+    .article-layout {
+      grid-template-columns: 1fr;
+    }
+    .desktop-toc {
+      display: none;
+    }
+    .mobile-toc {
+      display: block;
+    }
+  }
+  @media (max-width: 720px) {
+    .article-main {
+      padding: 1.3rem 1.1rem;
+    }
+    .bqp-grid,
+    .prev-next-nav,
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

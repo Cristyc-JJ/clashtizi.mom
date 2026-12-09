@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Navigation/Breadcrumbs.astro';
+import ArticleCard from '@components/Cards/ArticleCard.astro';
+import { buildBreadcrumbSchema, buildCollectionSchema, buildFaqSchema } from '@data/schema';
+
+const allArticles = await getCollection('articles');
+const wikiArticles = allArticles.filter((a) => a.data.category === '网络指南' || a.id === 'what-is-mihomo-core' || a.id === 'clash-yaml-config-basics' || a.id === 'clash-rules-and-rule-providers-guide');
+
+const wikiSections = [
+  { id: 'proxy-basics', title: '1. 代理基础', def: '代理服务器充当本地设备与目标站点之间的中转桥梁，通过加密通道完成数据转发，常见形态分为应用层系统代理与系统级 TUN 虚拟网卡。', link: '/articles/clash-complete-beginner-guide/', linkText: 'Clash 完整入门指南' },
+  { id: 'protocols', title: '2. 代理协议', def: '主流协议包括 Shadowsocks（轻量通用）、V2Ray/VMess、Trojan（伪装 TLS）、VLESS（无冗余加密）与 Hysteria 2（基于 QUIC 适合弱网高丢包）。', link: '/articles/proxy-protocols-comparison-wiki/', linkText: '五大代理协议全面对比' },
+  { id: 'lines', title: '3. 网络线路（IPLC / IEPL / BGP）', def: 'IPLC/IEPL 为跨境内网专线，绕过公网拥堵出口；BGP 中转利用国内多线入口接入再跨境转发，决定晚高峰稳定性下限。', link: '/articles/iplc-private-line-wiki/', linkText: 'IPLC、IEPL 与中转详解' },
+  { id: 'nodes', title: '4. 节点知识', def: '节点由入口地址、落地地区 IP 与端口协议组成。节点数量并非越多越好，晚高峰可用率、出口纯净度与入口冗余比单纯数量更关键。', link: '/articles/airport-node-count-more-is-better/', linkText: '节点数量越多越好吗？' },
+  { id: 'multiplier', title: '5. 流量与倍率', def: '流量倍率指计费流量与实际流量的比值。1x 倍率表示用 1GB 扣 1GB；2x 倍率节点用 1GB 扣 2GB，选购套餐时需折算真实单价。', link: '/articles/airport-traffic-multiplier-bandwidth-guide/', linkText: '套餐流量、倍率与带宽解析' },
+  { id: 'dns', title: '6. DNS 与解析', def: 'Clash 常用 Fake-IP 模式加速域名解析并防本地 DNS 污染，搭配加密 DoH/DoT 上游 DNS 可有效减少解析泄漏与网页打不开问题。', link: '/articles/dns-issues-and-resolution/', linkText: 'DNS 异常与防泄漏配置' },
+  { id: 'speed', title: '7. 网络速度与吞吐', def: '下载速度受限于本地宽带、入口负载、单线程/多线程并发与国际出口拥堵，晚高峰 20:00–23:00 的实际吞吐最具参考价值。', link: '/articles/evening-peak-speed-drop-reasons/', linkText: '晚高峰降速原因解析' },
+  { id: 'latency', title: '8. 延迟与丢包', def: 'URL-Test 测得的毫秒延迟仅代表握手响应，不等于大文件吞吐；高丢包率会导致 TCP 频繁重传，比高延迟更影响网页与视频流畅度。', link: '/articles/latency-packet-loss-vs-speed/', linkText: '延迟、丢包与实速区别' },
+  { id: 'mihomo', title: '9. Clash 与 Mihomo 内核', def: '原 Clash.Meta 开源内核已更名为 Mihomo，目前是 Clash Verge Rev、FlClash、Clash Mi 的底层核心，全面支持现代协议与规则集。', link: '/articles/what-is-mihomo-core/', linkText: 'Mihomo 内核是什么？' },
+  { id: 'subscription', title: '10. 订阅与 YAML 配置', def: '机场通过订阅 URL 下发标准 YAML 配置，包含 proxies（节点）、proxy-groups（策略组）与 rules（分流规则），支持定时自动刷新。', link: '/articles/clash-yaml-config-basics/', linkText: 'Clash YAML 配置入门' },
+];
+
+const faqs = [
+  { q: 'IPLC 专线和普通 BGP 中转在实际体验上最大的区别是什么？', a: '最大差异体现在晚高峰（20:00–23:00）。普通直连或低质公网中转易受国际出口拥堵影响出现高丢包，而 IPLC/IEPL 内网专线走独立跨境通道，通常延迟更平稳、抖动更小。' },
+  { q: '为什么 2026 年推荐优先了解支持 Mihomo 内核的客户端？', a: '因为传统原版 Clash 内核已停止更新且不支持 VLESS Reality、Hysteria 2 等新协议；Mihomo 内核持续维护，能完整兼容新一代机场订阅与更精细的 Rule-Providers 分流规则。' },
+];
+
+const breadcrumbs = [{ label: '网络技术知识百科' }];
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildCollectionSchema('网络技术知识百科（10大核心术语与原理）', '涵盖代理基础、代理协议、IPLC/IEPL线路、节点知识、1x流量倍率、DNS解析、延迟丢包、Mihomo内核与YAML订阅配置。', '/wiki/'),
+  buildFaqSchema(faqs),
+].filter(Boolean) as Record<string, unknown>[];
+---
+
+<BaseLayout
+  title="网络技术知识百科｜IPLC、IEPL、BGP中转、流量倍率、代理协议与Mihomo原理"
+  description="Clash梯子独立网络技术百科：系统梳理代理基础、Shadowsocks/Trojan/VLESS/Hysteria 2协议、IPLC与IEPL专线、1x流量倍率、DNS防泄漏与Mihomo内核知识。"
+  canonicalPath="/wiki/"
+  schemas={schemas}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={breadcrumbs} />
+
+      <div class="manga-card wiki-hero">
+        <span class="section-kicker">NETWORK ENCYCLOPEDIA · 10 大技术主题</span>
+        <h1>网络技术知识百科：读懂代理协议、专线架构与 Clash 底层原理</h1>
+        <p>
+          为了帮助读者真正看懂机场套餐表、客户端设置项与网络异常日志，我们将跨境网络核心知识拆解为 10 个独立主题，每项均配备简明定义与深度专题文章。
+        </p>
+        <div class="wiki-toc">
+          {wikiSections.map((s) => <a href={`#${s.id}`} class="wt-chip">{s.title}</a>)}
+        </div>
+      </div>
+
+      <div class="wiki-grid">
+        {wikiSections.map((s) => (
+          <article class="manga-card wiki-card" id={s.id}>
+            <h2>{s.title}</h2>
+            <p>{s.def}</p>
+            <a href={s.link} class="wk-go">深入阅读：{s.linkText} →</a>
+          </article>
+        ))}
+      </div>
+
+      <section class="wiki-articles-sec">
+        <h2>百科关联深度文章（{wikiArticles.length} 篇）</h2>
+        <div class="wa-grid">
+          {wikiArticles.map((art) => <ArticleCard article={art} />)}
+        </div>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .wiki-hero { padding: 1.8rem 2rem; margin-bottom: 1.8rem; }
+  .wiki-hero h1 { margin: 0.25rem 0 0.65rem; }
+  .wiki-hero p { max-width: 780px; margin-bottom: 1rem; }
+  .wiki-toc { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .wt-chip {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.25rem 0.68rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+  }
+  .wt-chip:hover { background: var(--brand-mint-soft); border-color: var(--brand-mint); color: var(--ink); }
+
+  .wiki-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+    margin-bottom: 2.5rem;
+  }
+  .wiki-card {
+    padding: 1.3rem 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    scroll-margin-top: calc(var(--header-height) + 20px);
+  }
+  .wiki-card h2 { font-size: 1.12rem; margin: 0; }
+  .wiki-card p { margin: 0; font-size: 0.9rem; flex: 1; }
+  .wk-go { font-size: 0.84rem; font-weight: 700; color: var(--brand-mint-text); }
+  .wk-go:hover { text-decoration: underline; }
+
+  .wiki-articles-sec h2 { margin-bottom: 1rem; }
+  .wa-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  @media (max-width: 900px) { .wa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 680px) {
+    .wiki-grid, .wa-grid { grid-template-columns: 1fr; }
+    .wiki-hero { padding: 1.3rem 1.15rem; }
+  }
+</style>

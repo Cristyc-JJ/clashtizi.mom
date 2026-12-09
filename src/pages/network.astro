@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import TopicHub from '@components/Hub/TopicHub.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) => a.data.category === '网络指南' || a.id === 'what-is-mihomo-core');
+---
+
+<TopicHub
+  title="网络指南与线路技术知识库｜IPLC、IEPL、中转、流量倍率与DNS"
+  h1="网络指南专栏：读懂专线、中转线路、流量倍率与延迟丢包"
+  description="系统科普跨境网络基础知识：IPLC 与 IEPL 专线原理、公网中转机制、晚高峰降速原因、节点延迟与实际带宽的区别、以及 DNS 解析机制。"
+  kicker="NETWORK GUIDE · 网络指南一级专栏"
+  canonicalPath="/network/"
+  breadcrumbLabel="网络指南"
+  accent="mint"
+  directAnswer="理解底层网络机制能帮你一眼识破营销话术：线路决定晚高峰下限，倍率决定真实流量成本，丢包率比单纯的 Ping 值更能反映日常网页与视频加载体验。"
+  articles={articles}
+  allArticles={all}
+  quickLinks={[
+    { label: 'IPLC与IEPL区别', href: '/articles/iplc-iepl-relay-difference/' },
+    { label: '流量倍率与带宽', href: '/articles/airport-traffic-multiplier-bandwidth-guide/' },
+    { label: '延迟丢包与实速', href: '/articles/latency-packet-loss-vs-speed/' },
+    { label: '代理协议学习', href: '/learn/' },
+  ]}
+/>

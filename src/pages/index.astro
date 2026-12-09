@@ -1,0 +1,771 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import TiTiMascot from '@components/Mascot/TiTiMascot.astro';
+import BrandLogoMark from '@components/Brands/BrandLogoMark.astro';
+import LeftRail from '@components/Layout/LeftRail.astro';
+import RightRail from '@components/Layout/RightRail.astro';
+import Top3Compare from '@components/Blocks/Top3Compare.astro';
+import MiniGlossaryAndPitfalls from '@components/Blocks/MiniGlossaryAndPitfalls.astro';
+import ArticleCard from '@components/Cards/ArticleCard.astro';
+import FaqAccordion from '@components/FAQ/FaqAccordion.astro';
+import {
+  AIRPORT_BRANDS,
+  FEATURED_PRIMARY,
+  FEATURED_SECONDARY,
+} from '@data/brands/index';
+import { SITE_CONFIG } from '@data/site';
+import { buildWebSiteSchema, buildFaqSchema, buildItemListSchema } from '@data/schema';
+
+const allArticles = await getCollection('articles');
+
+const clientArticles = allArticles.filter((a) => a.data.category === '客户端教程').slice(0, 4);
+const networkArticles = allArticles.filter((a) => a.data.category === '网络指南').slice(0, 4);
+const fixArticles = allArticles.filter((a) => a.data.category === '故障课堂').slice(0, 4);
+
+const latestArticles = [...allArticles]
+  .filter((a) => a.data.articleType !== 'brand')
+  .sort((a, b) => (a.data.popularRank ?? 99) - (b.data.popularRank ?? 99))
+  .slice(0, 6);
+
+const beginnerSteps = [
+  { step: '第一步', title: '先看梯子推荐', desc: '明确预算、流量与日常用途，掌握选购基础维度。', href: '/ladder/' },
+  { step: '第二步', title: '了解机场推荐', desc: '对照 12 家机场线路架构与月付/年付套餐结构。', href: '/airport-recommendation/' },
+  { step: '第三步', title: '学习订阅导入', desc: '获取 Clash 订阅链接并导入配置文件。', href: '/articles/clash-verge-rev-subscription-import/' },
+  { step: '第四步', title: '查看客户端教程', desc: '按 Windows / macOS / iOS 选择合适工具并开启规则模式。', href: '/clients/' },
+  { step: '第五步', title: '遇到问题进排障', desc: '节点超时、TUN 异常或 AI 地区提示按步骤排查。', href: '/fix/' },
+];
+
+const networkCards = [
+  { title: '什么是 IPLC / IEPL', desc: '拆解专线与公网中转的核心架构差异与晚高峰表现。', href: '/articles/iplc-iepl-relay-difference/' },
+  { title: '套餐流量怎么理解', desc: '结合月流量、峰值带宽与周期重置核算真实用量。', href: '/articles/airport-traffic-multiplier-bandwidth-guide/' },
+  { title: '什么是 1x 流量倍率', desc: '为什么 1x 倍率更直观，高倍率节点如何避免超耗。', href: '/articles/airport-traffic-multiplier-bandwidth-guide/' },
+  { title: 'Clash 与 Mihomo 关系', desc: '了解 Mihomo 内核如何支持 VLESS 与 Hysteria 2。', href: '/articles/what-is-mihomo-core/' },
+  { title: '如何判断机场适不适合自己', desc: '从月付试错、延迟丢包与宽带适配建立评估框架。', href: '/articles/2026-airport-recommendation-guide/' },
+];
+
+const databaseEntries = [
+  { title: '12家机场大全', desc: '完整收录 12 家品牌卡片与核验入口', href: '/brands/' },
+  { title: '边缘节点品牌详情', desc: '全站第一主推 12 段式深度档案', href: '/brands/bianyuanjiedian/' },
+  { title: '套餐价格横向对比', desc: '按月付→年付→一次性同屏自由对比', href: '/brands/#compare' },
+  { title: '节点地区与延迟科普', desc: '读懂延迟、丢包率与真实吞吐差异', href: '/articles/latency-packet-loss-vs-speed/' },
+  { title: '客户端兼容与安装', desc: 'Clash Verge Rev / FlClash / Shadowrocket', href: '/clients/' },
+  { title: '高频常见问题 FAQ', desc: '集中解答选型、订阅、DNS 与 AI 连接疑问', href: '/faq/' },
+];
+
+const homeFaqs = [
+  {
+    q: '2026年选择梯子或机场时，应该先关注哪些核心维度？',
+    a: '建议优先核查四点：是否支持 Clash / Mihomo 原生订阅、是否提供月付档位供首次试错、节点地区与线路说明是否清晰，以及是否有完整的客户端配置与排障说明。首次接触新品牌时不建议直接购买长周期年付。',
+  },
+  {
+    q: '首页「边缘节点、极连云、光年梯」的推荐顺序代表实测速度排名吗？',
+    a: '不代表。该顺序为 Clash梯子 编辑部设定的展示与推荐顺序，不构成实测性能排名。每家品牌的参考套餐、线路说明与核实状态均在品牌详情页中透明标明。',
+  },
+  {
+    q: '新手第一次使用 Clash，推荐搭配哪款客户端？',
+    a: 'Windows 11 与 macOS 用户推荐优先使用内置 Mihomo 内核的 Clash Verge Rev 或 FlClash；iPhone / iPad 用户常用 Shadowrocket。可在本站「客户端」专栏按步骤完成安装与订阅导入。',
+  },
+  {
+    q: '为什么参考价格与优惠码需要以品牌控制台结账页为准？',
+    a: '机场套餐价格与活动优惠码可能随运营周期调整。本站如实整理参考资料并标明核对日期，不将历史参考价包装成固定不变的官网成交价，建议下单前在控制台确认最终价格。',
+  },
+];
+
+const schemas = [
+  buildWebSiteSchema(),
+  buildItemListSchema(
+    'Clash梯子收录的12家机场品牌',
+    AIRPORT_BRANDS.map((b) => ({ name: b.name, url: `/brands/${b.slug}/` }))
+  ),
+  buildFaqSchema(homeFaqs),
+].filter(Boolean) as Record<string, unknown>[];
+---
+
+<BaseLayout
+  title="Clash梯子｜2026梯子推荐、机场推荐、Clash机场与客户端教程"
+  description={SITE_CONFIG.description}
+  canonicalPath="/"
+  schemas={schemas}
+>
+  <!-- 1. Hero 首屏：简洁双栏 + 轻量可爱背景氛围 -->
+  <section class="hero-section">
+    <!-- Ambient Soft Floating Clouds & Stars (Ultra-light, non-intrusive) -->
+    <div class="hero-ambient" aria-hidden="true">
+      <svg class="amb-cloud-l anim-cloud-drift" viewBox="0 0 120 60" width="120" height="60" fill="none">
+        <path d="M22 46 C12 46 8 36 16 30 C16 18 30 12 42 18 C52 6 76 8 84 22 C98 20 108 30 104 42 C102 46 96 46 90 46 Z" fill="#EAF6EF" />
+      </svg>
+      <svg class="amb-cloud-r anim-cloud-drift" viewBox="0 0 100 50" width="100" height="50" fill="none">
+        <path d="M16 40 C8 40 6 30 14 25 C15 15 28 10 38 15 C46 6 66 8 72 20 C84 19 92 28 88 38 C86 40 82 40 76 40 Z" fill="#EFF4FA" />
+      </svg>
+      <span class="amb-star amb-star-1 anim-star-twinkle">✦</span>
+      <span class="amb-star amb-star-2 anim-star-twinkle">✧</span>
+    </div>
+
+    <div class="container-wide">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="section-kicker">CLASH TIZI · 2026 梯子推荐与网络技术门户</span>
+          <h1 class="hero-h1">2026梯子推荐指南：机场推荐、Clash机场选择与高速稳定网络使用教程</h1>
+          <p class="hero-subtitle">
+            Clash梯子为你整理2026梯子推荐、机场推荐、Clash机场评测及网络使用指南。从机场品牌、套餐价格、线路特点到Clash Verge Rev客户端配置、Mihomo订阅导入和网络故障排查，帮助新手与进阶用户了解不同网络服务，找到适合自己的网络使用方案。
+          </p>
+
+          <div class="hero-actions">
+            <a href="/2026/" class="btn btn-primary">2026梯子推荐</a>
+            <a href="/airport-recommendation/" class="btn btn-secondary">机场推荐与排行榜</a>
+            <a href="/clash-airport/" class="btn btn-secondary">Clash机场专题</a>
+            <a href="/brands/bianyuanjiedian/" class="btn btn-ink">站内主推：边缘节点 →</a>
+          </div>
+
+          <div class="hero-topics">
+            <a href="/brands/" class="topic-pill">12家机场品牌大全</a>
+            <a href="/clients/" class="topic-pill">Clash客户端教程</a>
+            <a href="/wiki/" class="topic-pill">网络技术知识百科</a>
+            <a href="/fix/" class="topic-pill">常见故障解决</a>
+            <a href="/search/" class="topic-pill">最新文章检索</a>
+            <a href="/stable-airport/" class="topic-pill">稳定梯子指南</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-mascot-card anim-float-slow">
+            <TiTiMascot pose="hero" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 主体三栏编辑布局（左侧导览 + 中部核心主内容 + 右侧榜单与知识） -->
+  <div class="three-col-shell">
+    <div class="container-wide">
+      <div class="home-tri-grid" id="home-tri-grid">
+        <!-- 左侧辅助区（大屏显现，随页面同步滑动） -->
+        <div class="rail-col rail-left-col">
+          <div class="desktop-rail-wrap" data-sync-rail>
+            <LeftRail />
+          </div>
+        </div>
+
+        <!-- 中部核心主内容 -->
+        <div class="center-main-col">
+          <!-- 本期重点推荐机场 -->
+          <section class="main-block" id="featured-airports">
+            <div class="section-head">
+              <div>
+                <span class="section-kicker">FEATURED AIRPORTS · 本期重点推荐</span>
+                <h2>本期重点推荐机场</h2>
+                <p class="section-desc">
+                  固定编辑推荐顺序：第一主推边缘节点、第二推荐极连云、第三推荐光年梯（展示顺序不代表测速性能排名）。
+                </p>
+              </div>
+              <a href="/airport-recommendation/" class="btn btn-sm btn-secondary">机场推荐专题 →</a>
+            </div>
+
+            <!-- 第一名：边缘节点 强化主推卡片（带柔和薄荷呼吸光晕氛围） -->
+            <article class="manga-card spotlight-primary">
+              <div class="sp-ambient-glow anim-mint-breathe" aria-hidden="true"></div>
+              <svg class="sp-ambient-trail" viewBox="0 0 260 60" width="260" height="60" fill="none" aria-hidden="true">
+                <path d="M10 46 Q90 8 180 28 T252 12" stroke="#BFE3D0" stroke-width="1.8" stroke-dasharray="5 5" class="anim-dash-flow" />
+                <circle cx="252" cy="12" r="3.5" fill="#BFE3D0" />
+              </svg>
+              <span class="sp-star anim-star-twinkle" aria-hidden="true">✦</span>
+
+              <div class="sp-inner">
+                <div class="sp-header">
+                  <div class="sp-brand-id">
+                    <BrandLogoMark brand={FEATURED_PRIMARY} size="lg" />
+                    <div>
+                      <div class="sp-badges">
+                        <span class="manga-badge manga-badge-mint">主推</span>
+                        <span class="manga-badge manga-badge-mint">编辑推荐</span>
+                        <span class="manga-badge manga-badge-blue">本期重点 · 第一推荐</span>
+                      </div>
+                      <h3 class="sp-name">
+                        <a href={`/brands/${FEATURED_PRIMARY.slug}/`}>{FEATURED_PRIMARY.name}</a>
+                        <span class="sp-code">{FEATURED_PRIMARY.englishName}</span>
+                      </h3>
+                      <p class="sp-positioning">{FEATURED_PRIMARY.brandPosition}</p>
+                    </div>
+                  </div>
+
+                  <div class="sp-cta-group">
+                    <a
+                      href={FEATURED_PRIMARY.registrationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-ink"
+                    >
+                      立即注册 ↗
+                    </a>
+                    <a href={`/brands/${FEATURED_PRIMARY.slug}/`} class="btn btn-primary">
+                      查看品牌详情
+                    </a>
+                  </div>
+                </div>
+
+                <p class="sp-summary">{FEATURED_PRIMARY.shortDescription}</p>
+
+                <div class="sp-info-grid">
+                  <div class="sp-info-box">
+                    <h4>核心特点</h4>
+                    <ul>
+                      {FEATURED_PRIMARY.features.map((f) => <li>{f}</li>)}
+                    </ul>
+                  </div>
+                  <div class="sp-info-box">
+                    <h4>参考套餐与线路资料</h4>
+                    <dl class="sp-dl">
+                      <div><dt>月付参考</dt><dd>{FEATURED_PRIMARY.monthlyPlans[0]?.price} · {FEATURED_PRIMARY.monthlyPlans[0]?.traffic}</dd></div>
+                      <div><dt>年付 / 一次性</dt><dd>{FEATURED_PRIMARY.annualPlans[0]?.price} / {FEATURED_PRIMARY.lifetimePlans[0]?.price}</dd></div>
+                      <div><dt>线路与倍率</dt><dd>{FEATURED_PRIMARY.lineType} · {FEATURED_PRIMARY.trafficMultiplier}</dd></div>
+                      <div><dt>协议与设备</dt><dd>{FEATURED_PRIMARY.protocols.join(' / ')} · {FEATURED_PRIMARY.deviceLimit}</dd></div>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- 延伸说明：为什么当前主推边缘节点 -->
+            <div class="manga-card why-edgenova">
+              <div class="we-head">
+                <span class="manga-badge manga-badge-mint">编辑部延伸说明</span>
+                <h3>为什么当前主推「边缘节点」？</h3>
+              </div>
+              <div class="we-grid">
+                <div>
+                  <strong>重点关注点：</strong>全线 IPLC 专线参考定位、1x 流量倍率核算直观，且不限同时在线设备数，覆盖月付、年付、不限时三种周期。
+                </div>
+                <div>
+                  <strong>适合人群：</strong>希望从全站第一推荐快速上手 Clash / Mihomo 订阅，并同时在电脑、手机与平板多端使用的个人用户。
+                </div>
+                <div>
+                  <strong>与第二/第三推荐区别：</strong>极连云更侧重 100GB–1TB 大流量梯队与 150+ 节点规模；光年梯更侧重 VLESS / Hysteria 2 新协议与独享专线升级空间；边缘节点则在多设备、1x 倍率与通用协议上均衡度突出。
+                </div>
+                <div>
+                  <strong>透明顺序说明：</strong>第一位为本站编辑部设定的主推与优先展示顺序，不构成实测跑分排名，首次选购仍建议从月付档位实测验证。
+                </div>
+              </div>
+            </div>
+
+            <!-- 第二名：极连云 & 第三名：光年梯 -->
+            <div class="spotlight-secondary-grid">
+              {FEATURED_SECONDARY.map((brand) => (
+                <article class="manga-card manga-card-interactive spotlight-secondary">
+                  <div class="ss-brand">
+                    <BrandLogoMark brand={brand} size="md" />
+                    <div>
+                      <div class="ss-badges">
+                        <span class="manga-badge manga-badge-blue">{brand.tierLabel}</span>
+                        <span class="manga-badge">{brand.englishName}</span>
+                      </div>
+                      <h3><a href={`/brands/${brand.slug}/`}>{brand.name}</a></h3>
+                    </div>
+                  </div>
+                  <p class="ss-summary">{brand.shortDescription}</p>
+                  <div class="ss-meta">
+                    <span>线路：{brand.lineType} · 节点：{brand.nodeCount}</span>
+                    <span>月付参考：{brand.monthlyPlans[0]?.price} · 协议：{brand.protocols.join(' / ')}</span>
+                  </div>
+                  <div class="ss-actions">
+                    <a href={`/brands/${brand.slug}/`} class="btn btn-sm btn-secondary">查看品牌详情</a>
+                    <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">前往品牌入口 ↗</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <!-- 三大推荐机场横向比较 -->
+            <Top3Compare />
+          </section>
+
+          <!-- 全部 12 家机场总览模块 -->
+          <section class="main-block">
+            <div class="section-head">
+              <div>
+                <span class="section-kicker">ALL 12 BRANDS · 完整品牌收录</span>
+                <h2>12 家机场品牌总览目录</h2>
+                <p class="section-desc">完整收录 12 家机场独立档案，点击查看品牌详情或前往官方入口核对实时套餐。</p>
+              </div>
+              <a href="/brands/" class="btn btn-sm btn-secondary">进入品牌大全 →</a>
+            </div>
+
+            <div class="directory-grid">
+              {AIRPORT_BRANDS.map((brand) => (
+                <article class="manga-card manga-card-interactive dir-card">
+                  <div class="dir-top">
+                    <div class="dir-brand">
+                      <BrandLogoMark brand={brand} size="sm" />
+                      <div>
+                        <h3 class="dir-name"><a href={`/brands/${brand.slug}/`}>{brand.name}</a></h3>
+                        <span class="dir-order">#{brand.displayOrder} · {brand.englishName}</span>
+                      </div>
+                    </div>
+                    {brand.recommendationLevel === '主推' && <span class="manga-badge manga-badge-mint">主推</span>}
+                    {brand.recommendationLevel === '次推' && <span class="manga-badge manga-badge-blue">次推</span>}
+                  </div>
+                  <p class="dir-desc">{brand.shortDescription}</p>
+                  <div class="dir-actions">
+                    <a href={`/brands/${brand.slug}/`} class="dir-link">查看品牌详情</a>
+                    <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="dir-link dir-link-primary">前往品牌入口 ↗</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <!-- 新手导读板块 -->
+          <section class="main-block">
+            <div class="section-head">
+              <div>
+                <span class="section-kicker">BEGINNER ROADMAP · 新手五步导读</span>
+                <h2>如果你是第一次接触机场 / 梯子，按这五步开始</h2>
+              </div>
+            </div>
+            <div class="roadmap-grid">
+              {beginnerSteps.map((s) => (
+                <a href={s.href} class="manga-card manga-card-interactive rm-card">
+                  <span class="rm-step">{s.step}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.desc}</p>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <!-- 网络知识入口 + 品牌数据库入口 -->
+          <section class="main-block">
+            <div class="section-head">
+              <div>
+                <span class="section-kicker">NETWORK KNOWLEDGE · 核心网络知识入口</span>
+                <h2>选机场前先弄懂这 5 个关键概念</h2>
+              </div>
+              <a href="/network/" class="btn btn-sm btn-secondary">全部网络指南 →</a>
+            </div>
+            <div class="net-grid">
+              {networkCards.map((n) => (
+                <a href={n.href} class="manga-card manga-card-interactive net-card">
+                  <h3>{n.title}</h3>
+                  <p>{n.desc}</p>
+                  <span class="entry-go">阅读解析 →</span>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <section class="main-block">
+            <div class="section-head">
+              <div>
+                <span class="section-kicker">DATABASE HUB · 品牌数据库快捷入口</span>
+                <h2>按维度检索全站机场资料库</h2>
+              </div>
+            </div>
+            <div class="db-grid">
+              {databaseEntries.map((d) => (
+                <a href={d.href} class="manga-card manga-card-interactive db-card">
+                  <strong>{d.title}</strong>
+                  <span>{d.desc}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <!-- 新手常见误区 + 迷你术语小词典 -->
+          <section class="main-block">
+            <MiniGlossaryAndPitfalls />
+          </section>
+
+          <!-- 客户端 / 网络 / 故障 三栏矩阵 -->
+          <section class="main-block">
+            <div class="section-head">
+              <div>
+                <span class="section-kicker">GUIDES & FIXES · 教程与排障</span>
+                <h2>Clash 客户端教程、网络知识与故障排查</h2>
+              </div>
+            </div>
+            <div class="three-col-grid">
+              <div class="manga-card guide-col-card">
+                <div class="gc-head">
+                  <h3>Clash 客户端教程</h3>
+                  <a href="/clients/">全部 →</a>
+                </div>
+                <ul class="gc-list">
+                  {clientArticles.map((a) => <li><a href={`/articles/${a.id}/`}>{a.data.title}</a></li>)}
+                </ul>
+              </div>
+              <div class="manga-card guide-col-card">
+                <div class="gc-head">
+                  <h3>网络知识指南</h3>
+                  <a href="/network/">全部 →</a>
+                </div>
+                <ul class="gc-list">
+                  {networkArticles.map((a) => <li><a href={`/articles/${a.id}/`}>{a.data.title}</a></li>)}
+                </ul>
+              </div>
+              <div class="manga-card guide-col-card">
+                <div class="gc-head">
+                  <h3>故障排查课堂</h3>
+                  <a href="/fix/">全部 →</a>
+                </div>
+                <ul class="gc-list">
+                  {fixArticles.map((a) => <li><a href={`/articles/${a.id}/`}>{a.data.title}</a></li>)}
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- 热门与最新深度文章 -->
+          <section class="main-block">
+            <div class="section-head">
+              <div>
+                <span class="section-kicker">EDITORIAL ARTICLES · 深度文章</span>
+                <h2>热门与最新指南文章</h2>
+              </div>
+              <a href="/search/" class="btn btn-sm btn-secondary">筛选全部 {allArticles.length} 篇 →</a>
+            </div>
+            <div class="articles-two-col">
+              {latestArticles.map((article) => <ArticleCard article={article} />)}
+            </div>
+          </section>
+
+          <!-- FAQ -->
+          <section class="main-block">
+            <div class="section-head">
+              <div>
+                <span class="section-kicker">FAQ · 常见问题</span>
+                <h2>选购与配置常见问题解答</h2>
+              </div>
+              <a href="/faq/" class="btn btn-sm btn-secondary">查看更多 FAQ →</a>
+            </div>
+            <FaqAccordion items={homeFaqs} />
+          </section>
+
+          <!-- 移动端专属折叠辅助入口（避免移动端超长堆叠） -->
+          <div class="mobile-rails-accordion">
+            <details class="manga-card mra-item">
+              <summary>展开：热门专题、新手先看与关键词入口</summary>
+              <div class="mra-body"><LeftRail /></div>
+            </details>
+            <details class="manga-card mra-item">
+              <summary>展开：本期推荐榜、12家速查与最近更新</summary>
+              <div class="mra-body"><RightRail /></div>
+            </details>
+          </div>
+        </div>
+
+        <!-- 右侧辅助区（大屏显现，随页面同步滑动） -->
+        <div class="rail-col rail-right-col">
+          <div class="desktop-rail-wrap" data-sync-rail>
+            <RightRail />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const grid = document.getElementById('home-tri-grid');
+    const rails = Array.from(document.querySelectorAll('[data-sync-rail]'));
+    if (!grid || rails.length === 0) return;
+
+    let ticking = false;
+
+    function syncRails() {
+      ticking = false;
+      const winW = window.innerWidth;
+      if (winW <= 1020) {
+        rails.forEach((r) => (r.style.transform = ''));
+        return;
+      }
+
+      const gridRect = grid.getBoundingClientRect();
+      const gridTop = window.scrollY + gridRect.top;
+      const gridHeight = grid.offsetHeight;
+      const headerOffset = 84;
+      const viewportH = window.innerHeight - headerOffset;
+
+      // Progress 0..1 across the main 3-column scroll range
+      const scrollableSpan = Math.max(1, gridHeight - viewportH);
+      const currentOffset = window.scrollY - (gridTop - headerOffset);
+      const progress = Math.min(1, Math.max(0, currentOffset / scrollableSpan));
+
+      rails.forEach((rail) => {
+        const col = rail.parentElement;
+        if (!col || getComputedStyle(col).display === 'none') {
+          rail.style.transform = '';
+          return;
+        }
+        const railHeight = rail.offsetHeight;
+        const maxTravel = Math.max(0, gridHeight - railHeight);
+        const y = Math.round(progress * maxTravel);
+        rail.style.transform = `translate3d(0, ${y}px, 0)`;
+      });
+    }
+
+    function onScrollOrResize() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(syncRails);
+      }
+    }
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    window.addEventListener('load', syncRails);
+    syncRails();
+  })();
+</script>
+
+<style>
+  /* Hero + Ambient Background */
+  .hero-section {
+    position: relative;
+    overflow: hidden;
+    padding: 2.4rem 0 2.6rem;
+    background: var(--bg-paper);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .amb-cloud-l { position: absolute; top: 18px; left: 2%; opacity: 0.72; }
+  .amb-cloud-r { position: absolute; bottom: 14px; right: 3%; opacity: 0.75; }
+  .amb-star {
+    position: absolute;
+    color: var(--brand-mint-text);
+    font-size: 0.9rem;
+    opacity: 0.45;
+  }
+  .amb-star-1 { top: 24%; left: 48%; }
+  .amb-star-2 { bottom: 22%; left: 38%; font-size: 0.75rem; }
+
+  .hero-grid {
+    position: relative;
+    z-index: 1;
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 2rem;
+    align-items: center;
+  }
+  .hero-h1 { font-size: clamp(1.95rem, 3.1vw, 2.6rem); margin: 0.25rem 0 0.75rem; }
+  .hero-subtitle { font-size: 1rem; color: var(--ink-soft); max-width: 580px; margin-bottom: 1.25rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.1rem; }
+  .hero-topics { display: flex; flex-wrap: wrap; gap: 0.42rem; }
+  .topic-pill {
+    font-size: 0.79rem;
+    font-weight: 600;
+    padding: 0.24rem 0.7rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+  }
+  .topic-pill:hover { background: var(--brand-mint-soft); border-color: var(--brand-mint); color: var(--ink); }
+  .hero-mascot-card { max-width: 280px; margin: 0 auto; }
+
+  /* 3-Column Editorial Shell */
+  .three-col-shell {
+    padding: 2.2rem 0 3rem;
+  }
+  .home-tri-grid {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr) 244px;
+    gap: 1.4rem;
+    align-items: start;
+  }
+  .rail-col {
+    min-width: 0;
+    align-self: stretch;
+  }
+  .desktop-rail-wrap {
+    will-change: transform;
+  }
+  .center-main-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2.6rem;
+  }
+  .main-block { min-width: 0; }
+
+  /* EdgeNode Enhanced Spotlight */
+  .spotlight-primary {
+    position: relative;
+    overflow: hidden;
+    padding: 1.65rem 1.8rem;
+    border: 1.5px solid var(--brand-mint);
+    background: var(--bg-paper);
+    margin-bottom: 1.15rem;
+  }
+  .sp-ambient-glow {
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(191, 227, 208, 0.55) 0%, rgba(191, 227, 208, 0) 70%);
+    pointer-events: none;
+  }
+  .sp-ambient-trail {
+    position: absolute;
+    bottom: 6px;
+    right: 12px;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .sp-star {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    color: var(--brand-mint-text);
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+  .sp-inner { position: relative; z-index: 1; }
+  .sp-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.1rem;
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sp-brand-id { display: flex; align-items: flex-start; gap: 0.9rem; }
+  .sp-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.35rem; }
+  .sp-name { margin: 0; font-size: 1.48rem; display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+  .sp-name a:hover { color: var(--brand-mint-text); }
+  .sp-code { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; color: var(--ink-muted); }
+  .sp-positioning { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--ink-muted); }
+  .sp-cta-group { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+  .sp-summary { font-size: 0.92rem; line-height: 1.78; color: var(--ink-soft); margin-bottom: 1.2rem; }
+  .sp-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .sp-info-box {
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.9rem 1.05rem;
+  }
+  .sp-info-box h4 { margin-bottom: 0.55rem; font-size: 0.88rem; }
+  .sp-info-box ul { margin: 0; padding-left: 1.1rem; font-size: 0.83rem; color: var(--ink-soft); display: grid; gap: 0.32rem; }
+  .sp-dl { margin: 0; display: grid; gap: 0.4rem; font-size: 0.83rem; }
+  .sp-dl div { display: grid; grid-template-columns: 76px 1fr; gap: 0.45rem; }
+  .sp-dl dt { font-weight: 700; color: var(--ink); }
+  .sp-dl dd { margin: 0; color: var(--ink-soft); }
+
+  /* Why EdgeNode */
+  .why-edgenova {
+    padding: 1.2rem 1.35rem;
+    background: var(--brand-mint-soft);
+    border-color: var(--brand-mint);
+    margin-bottom: 1.2rem;
+  }
+  .we-head { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+  .we-head h3 { margin: 0; font-size: 1.02rem; }
+  .we-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem 1.1rem;
+    font-size: 0.84rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .we-grid strong { color: var(--ink); }
+
+  /* Secondary Top 2 & 3 */
+  .spotlight-secondary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+  .spotlight-secondary { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .ss-brand { display: flex; align-items: center; gap: 0.75rem; }
+  .ss-badges { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.2rem; }
+  .ss-brand h3 { margin: 0; font-size: 1.12rem; }
+  .ss-summary { margin: 0; font-size: 0.85rem; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .ss-meta { display: flex; flex-direction: column; gap: 2px; font-size: 0.78rem; color: var(--ink-muted); background: var(--bg-cream); padding: 0.5rem 0.7rem; border-radius: var(--radius-xs); border: 1px solid var(--border); }
+  .ss-actions { margin-top: auto; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+  /* 12-Brand Directory */
+  .directory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.95rem; }
+  .dir-card { padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.55rem; }
+  .dir-top { display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; }
+  .dir-brand { display: flex; align-items: center; gap: 0.65rem; }
+  .dir-name { margin: 0; font-size: 0.96rem; }
+  .dir-name a:hover { color: var(--brand-mint-text); }
+  .dir-order { font-size: 0.72rem; color: var(--ink-muted); }
+  .dir-desc { margin: 0; font-size: 0.82rem; color: var(--ink-soft); line-height: 1.55; flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .dir-actions { display: flex; justify-content: space-between; padding-top: 0.5rem; border-top: 1px solid var(--border); font-size: 0.8rem; font-weight: 700; }
+  .dir-link { color: var(--ink-soft); }
+  .dir-link-primary { color: var(--brand-mint-text); }
+
+  /* Beginner Roadmap */
+  .roadmap-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.75rem; }
+  .rm-card { padding: 0.95rem 0.9rem; display: flex; flex-direction: column; gap: 0.35rem; }
+  .rm-step { font-size: 0.7rem; font-weight: 800; color: var(--brand-mint-text); }
+  .rm-card h3 { margin: 0; font-size: 0.92rem; }
+  .rm-card p { margin: 0; font-size: 0.78rem; color: var(--ink-soft); line-height: 1.5; }
+
+  /* Network & Database Grids */
+  .net-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.95rem; }
+  .net-card { padding: 1.1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .net-card h3 { margin: 0; font-size: 0.96rem; }
+  .net-card p { margin: 0; font-size: 0.82rem; flex: 1; }
+  .entry-go { font-size: 0.79rem; font-weight: 700; color: var(--brand-mint-text); }
+
+  .db-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; }
+  .db-card { padding: 0.95rem 1.05rem; display: flex; flex-direction: column; gap: 0.25rem; background: var(--bg-paper); }
+  .db-card strong { font-size: 0.92rem; color: var(--ink); }
+  .db-card span { font-size: 0.79rem; color: var(--ink-muted); }
+
+  /* Three Col Guides & Articles */
+  .three-col-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .guide-col-card { padding: 1.15rem 1.2rem; }
+  .gc-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 0.55rem; margin-bottom: 0.65rem; border-bottom: 1px solid var(--border); }
+  .gc-head h3 { margin: 0; font-size: 0.96rem; }
+  .gc-head a { font-size: 0.78rem; font-weight: 700; color: var(--brand-mint-text); }
+  .gc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.48rem; font-size: 0.84rem; }
+  .gc-list a { color: var(--ink-soft); }
+  .gc-list a:hover { color: var(--brand-mint-text); }
+
+  .articles-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+
+  /* Mobile Collapsible Rails */
+  .mobile-rails-accordion { display: none; gap: 0.85rem; }
+  .mra-item { padding: 0.85rem 1rem; }
+  .mra-item summary { font-weight: 800; font-size: 0.92rem; cursor: pointer; color: var(--ink); }
+  .mra-body { margin-top: 0.9rem; }
+
+  @media (max-width: 1279px) {
+    .home-tri-grid { grid-template-columns: minmax(0, 1fr) 244px; }
+    .rail-left-col { display: none; }
+    .mobile-rails-accordion { display: grid; }
+    .mobile-rails-accordion .mra-item:last-child { display: none; }
+  }
+  @media (max-width: 1020px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-mascot-card { max-width: 220px; }
+    .home-tri-grid { grid-template-columns: 1fr; }
+    .rail-right-col { display: none; }
+    .mobile-rails-accordion .mra-item:last-child { display: block; }
+    .roadmap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .net-grid, .db-grid, .three-col-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .spotlight-primary { padding: 1.2rem; }
+    .sp-info-grid, .we-grid, .spotlight-secondary-grid, .directory-grid, .roadmap-grid, .net-grid, .db-grid, .three-col-grid, .articles-two-col {
+      grid-template-columns: 1fr;
+    }
+    .sp-dl div { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>

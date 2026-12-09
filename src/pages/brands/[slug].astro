@@ -1,0 +1,548 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Navigation/Breadcrumbs.astro';
+import BrandLogoMark from '@components/Brands/BrandLogoMark.astro';
+import FaqAccordion from '@components/FAQ/FaqAccordion.astro';
+import MiniGlossaryAndPitfalls from '@components/Blocks/MiniGlossaryAndPitfalls.astro';
+import { AIRPORT_BRANDS, getBrandBySlug, type AirportBrand } from '@data/brands/index';
+import { buildBreadcrumbSchema, buildFaqSchema } from '@data/schema';
+
+export function getStaticPaths() {
+  return AIRPORT_BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: AirportBrand;
+}
+const { brand } = Astro.props;
+
+const relatedBrands = brand.relatedSlugs
+  .map((s) => getBrandBySlug(s))
+  .filter((b): b is AirportBrand => Boolean(b));
+
+const breadcrumbs = [
+  { label: '机场品牌大全', href: '/brands/' },
+  { label: `${brand.name} (${brand.englishName})` },
+];
+
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildFaqSchema(brand.faq),
+].filter(Boolean) as Record<string, unknown>[];
+
+const tocItems = [
+  { id: 'intro', label: '品牌简介' },
+  { id: 'features', label: '核心特点' },
+  { id: 'network', label: '线路与节点' },
+  { id: 'plans', label: '套餐价格表' },
+  { id: 'protocols', label: '协议与客户端' },
+  { id: 'ai-streaming', label: 'AI与流媒体' },
+  { id: 'scenarios', label: '适用场景' },
+  { id: 'notes', label: '注意事项' },
+  { id: 'faq', label: '常见问题' },
+  { id: 'entry', label: '品牌入口' },
+];
+---
+
+<BaseLayout
+  title={`${brand.name}（${brand.englishName}）品牌资料、线路架构、套餐参考与入口`}
+  description={`${brand.name}（${brand.englishName}）完整品牌档案：${brand.shortDescription}`}
+  canonicalPath={`/brands/${brand.slug}/`}
+  schemas={schemas}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={breadcrumbs} />
+
+      <!-- 第一部分：品牌封面与 Logo -->
+      <div class:list={['manga-card brand-hero', { 'is-featured': brand.recommendationLevel === '主推' }]}>
+        {brand.recommendationLevel === '主推' && <div class="bh-glow anim-mint-breathe" aria-hidden="true"></div>}
+        <div class="bh-top">
+          <div class="bh-id">
+            <BrandLogoMark brand={brand} size="lg" />
+            <div>
+              <div class="bh-badges">
+                {brand.recommendationLevel === '主推' ? (
+                  <>
+                    <span class="manga-badge manga-badge-mint">主推</span>
+                    <span class="manga-badge manga-badge-mint">编辑推荐</span>
+                    <span class="manga-badge manga-badge-blue">本期重点 · 第一推荐</span>
+                  </>
+                ) : (
+                  <span class:list={['manga-badge', brand.recommendationLevel === '次推' ? 'manga-badge-blue' : '']}>
+                    {brand.tierLabel}（顺序 #{brand.displayOrder}）
+                  </span>
+                )}
+                <span class="verify-tag">{brand.verificationStatus}</span>
+                <span class="manga-badge">核对日期：{brand.lastVerifiedAt}</span>
+              </div>
+              <h1>{brand.name}（{brand.englishName}）— 品牌档案与套餐资料</h1>
+              <p class="bh-pos">{brand.brandPosition}</p>
+            </div>
+          </div>
+
+          <div class="bh-actions">
+            <a
+              href={brand.registrationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-ink"
+            >
+              前往品牌入口 ↗
+            </a>
+            <a href="#plans" class="btn btn-primary">查看套餐</a>
+            <a href="/brands/#compare" class="btn btn-secondary">横向对比</a>
+          </div>
+        </div>
+
+        <!-- 套餐与核心参数速览条 -->
+        <div class="plan-quick-strip">
+          <div><span>月付参考</span><strong>{brand.monthlyPlans[0]?.price}</strong></div>
+          <div><span>线路架构</span><strong>{brand.lineType.replace('（参考资料）', '').replace('（参考资料，以官方面板标注为准）', '')}</strong></div>
+          <div><span>节点与倍率</span><strong>{brand.nodeCount} · {brand.trafficMultiplier.replace('（参考资料）', '').replace('（参考资料，具体节点以订阅标注为准）', '')}</strong></div>
+          <div><span>代理协议</span><strong>{brand.protocols.join(' / ')}</strong></div>
+        </div>
+
+        <!-- 详情页快速目录 -->
+        <nav class="brand-toc" aria-label="本页目录">
+          {tocItems.map((t) => (
+            <a href={`#${t.id}`} class="toc-chip">{t.label}</a>
+          ))}
+        </nav>
+      </div>
+
+      <!-- 第二部分：完整品牌简介 -->
+      <section class="manga-card detail-box full-box" id="intro">
+        <h2>品牌简介与服务定位</h2>
+        <div class="intro-paragraphs">
+          {brand.fullDescription.map((para) => <p>{para}</p>)}
+        </div>
+        <div class="meta-strip">
+          <span><strong>资料来源：</strong>{brand.dataSource}</span>
+          <span><strong>Logo状态：</strong>{brand.logoStatus}</span>
+          <span><strong>最近核对：</strong>{brand.lastVerifiedAt}</span>
+        </div>
+      </section>
+
+      <!-- 第三部分 & 第四部分：核心特点 + 线路架构与节点信息 -->
+      <div class="two-col-section">
+        <section class="manga-card detail-box" id="features">
+          <h2>核心服务特点</h2>
+          <ul class="clean-list">
+            {brand.features.map((f) => <li>{f}</li>)}
+          </ul>
+          {brand.articleHref && (
+            <div class="extra-link">
+              <a href={brand.articleHref} class="btn btn-sm btn-secondary">阅读配套深度评测文章 →</a>
+            </div>
+          )}
+        </section>
+
+        <section class="manga-card detail-box" id="network">
+          <h2>线路架构与节点信息</h2>
+          <dl class="spec-dl">
+            <div><dt>线路类型</dt><dd>{brand.lineType}</dd></div>
+            <div><dt>节点规模</dt><dd>{brand.nodeCount}</dd></div>
+            <div><dt>节点地区</dt><dd>{brand.nodeRegions}</dd></div>
+            <div><dt>流量倍率</dt><dd>{brand.trafficMultiplier}</dd></div>
+            <div><dt>设备限制</dt><dd>{brand.deviceLimit}</dd></div>
+          </dl>
+        </section>
+      </div>
+
+      <!-- 第五部分：套餐价格完整表格（严格按 月付 → 年付 → 一次性） -->
+      <section class="manga-card detail-box full-box" id="plans">
+        <div class="box-head-row">
+          <h2>套餐价格与流量参考表（月付 → 年付 → 一次性）</h2>
+          <span class="verify-tag">参考资料 · 实时价格以官方控制台为准</span>
+        </div>
+        <p class="sub-tip">
+          所有参考价格与流量均整理自公开参考线索，不代表当前官网最终成交价；若存在参考优惠码，其适用范围与有效期请以结账页实时显示为准。
+        </p>
+        <div class="table-scroll">
+          <table class="plan-table">
+            <thead>
+              <tr>
+                <th>计费周期</th>
+                <th>套餐名称</th>
+                <th>参考价格</th>
+                <th>参考流量</th>
+                <th>倍率</th>
+                <th>说明与核对提示</th>
+              </tr>
+            </thead>
+            <tbody>
+              {brand.monthlyPlans.map((p) => (
+                <tr>
+                  <td><span class="manga-badge manga-badge-mint">月付</span></td>
+                  <td><strong>{p.name}</strong></td>
+                  <td>{p.price}</td>
+                  <td>{p.traffic}</td>
+                  <td>{p.multiplier}</td>
+                  <td class="muted-cell">{p.note}</td>
+                </tr>
+              ))}
+              {brand.annualPlans.map((p) => (
+                <tr>
+                  <td><span class="manga-badge manga-badge-blue">年付</span></td>
+                  <td><strong>{p.name}</strong></td>
+                  <td>{p.price}</td>
+                  <td>{p.traffic}</td>
+                  <td>{p.multiplier}</td>
+                  <td class="muted-cell">{p.note}</td>
+                </tr>
+              ))}
+              {brand.lifetimePlans.map((p) => (
+                <tr>
+                  <td><span class="manga-badge">一次性</span></td>
+                  <td><strong>{p.name}</strong></td>
+                  <td>{p.price}</td>
+                  <td>{p.traffic}</td>
+                  <td>{p.multiplier}</td>
+                  <td class="muted-cell">{p.note}</td>
+                </tr>
+              ))}
+              {brand.quarterlyPlans.map((p) => (
+                <tr>
+                  <td><span class="manga-badge">季付</span></td>
+                  <td>{p.name}</td>
+                  <td>{p.price}</td>
+                  <td>{p.traffic}</td>
+                  <td>{p.multiplier}</td>
+                  <td class="muted-cell">{p.note}</td>
+                </tr>
+              ))}
+              {brand.semiAnnualPlans.map((p) => (
+                <tr>
+                  <td><span class="manga-badge">半年付</span></td>
+                  <td>{p.name}</td>
+                  <td>{p.price}</td>
+                  <td>{p.traffic}</td>
+                  <td>{p.multiplier}</td>
+                  <td class="muted-cell">{p.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="coupon-note">
+          <strong>参考优惠码记录：</strong>{brand.referenceCoupon}
+        </div>
+      </section>
+
+      <!-- 第六部分 & 第七部分：协议与客户端兼容 + AI 及流媒体资料 -->
+      <div class="two-col-section">
+        <section class="manga-card detail-box" id="protocols">
+          <h2>协议与客户端兼容</h2>
+          <dl class="spec-dl">
+            <div><dt>代理协议</dt><dd>{brand.protocols.join(' / ')}</dd></div>
+            <div><dt>Clash 兼容</dt><dd>{brand.clashCompat}</dd></div>
+            <div><dt>Mihomo 兼容</dt><dd>{brand.mihomoCompat}</dd></div>
+            <div><dt>常用客户端</dt><dd>{brand.clientCompatibility.join('、')}</dd></div>
+            <div><dt>配置指南</dt><dd><a href="/clash-guide/" class="inline-link">查看 Clash 安装与订阅导入教程 →</a></dd></div>
+          </dl>
+        </section>
+
+        <section class="manga-card detail-box" id="ai-streaming">
+          <h2>AI 与流媒体使用资料</h2>
+          <dl class="spec-dl">
+            <div><dt>AI 服务支持</dt><dd>{brand.aiCompatibility}</dd></div>
+            <div><dt>流媒体支持</dt><dd>{brand.streamingCompatibility}</dd></div>
+            <div><dt>排查提示</dt><dd>如使用 ChatGPT / Gemini 遇到地区提示，请在客户端将 AI 规则分组指向可用地区节点，详见 <a href="/articles/chatgpt-gemini-connection-troubleshooting/" class="inline-link">AI 连接排查指南</a>。</dd></div>
+          </dl>
+        </section>
+      </div>
+
+      <!-- 第八部分 & 第九部分：适用场景 + 需要注意的问题 -->
+      <div class="two-col-section">
+        <section class="manga-card detail-box" id="scenarios">
+          <h2>适用人群与使用场景</h2>
+          <ul class="clean-list">
+            {brand.suitableFor.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+
+        <section class="manga-card detail-box surface-cream" id="notes">
+          <h2>需要注意的问题</h2>
+          <ul class="clean-list">
+            {brand.limitations.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+      </div>
+
+      <!-- 第十部分：常见问题 -->
+      {brand.faq.length > 0 && (
+        <section class="faq-section" id="faq">
+          <h2>{brand.name} 常见问题 FAQ</h2>
+          <FaqAccordion items={brand.faq} compact={true} />
+        </section>
+      )}
+
+      <!-- 第十一部分：品牌入口 -->
+      <section class="manga-card cta-box surface-mint" id="entry">
+        <div>
+          <h3>前往 {brand.name}（{brand.englishName}）品牌入口</h3>
+          <p>{brand.websiteUrl}；首次体验建议先选择月付档位实测本地网络表现。</p>
+        </div>
+        <a
+          href={brand.registrationUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ink"
+        >
+          立即注册 ↗
+        </a>
+      </section>
+
+      <!-- 第十二部分：相关推荐、快捷对比与选型词典 -->
+      {relatedBrands.length > 0 && (
+        <section class="related-brands-section">
+          <div class="section-head">
+            <div>
+              <h2>你还可以了解：同类线路与相关推荐机场</h2>
+              <p class="section-desc">横向对比其他收录品牌资料，结合自身流量与协议需求选择。</p>
+            </div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <a href="/brands/#compare" class="btn btn-sm btn-secondary">边缘节点 vs 极连云</a>
+              <a href="/brands/#compare" class="btn btn-sm btn-secondary">边缘节点 vs 光年梯</a>
+              <a href="/brands/" class="btn btn-sm btn-primary">查看全部 12 家 →</a>
+            </div>
+          </div>
+          <div class="related-grid">
+            {relatedBrands.map((rb) => (
+              <article class="manga-card manga-card-interactive rb-card">
+                <div class="rb-head">
+                  <BrandLogoMark brand={rb} size="sm" />
+                  <div>
+                    <h3><a href={`/brands/${rb.slug}/`}>{rb.name}</a></h3>
+                    <span class="rb-tier">{rb.englishName} · {rb.tierLabel}</span>
+                  </div>
+                </div>
+                <p>{rb.brandPosition}</p>
+                <div class="rb-links">
+                  <a href={`/brands/${rb.slug}/`} class="inline-link">查看品牌详情</a>
+                  <a href={rb.registrationUrl} target="_blank" rel="noopener noreferrer" class="inline-link">前往品牌入口 ↗</a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div class="related-guides-strip manga-card">
+            <strong>配套阅读与教程：</strong>
+            <a href="/articles/2026-ladder-recommendation-guide/">2026梯子推荐指南</a>
+            <a href="/articles/windows-11-clash-verge-rev-install/">Clash Verge Rev 安装教程</a>
+            <a href="/articles/clash-verge-rev-subscription-import/">Clash 订阅导入步骤</a>
+            <a href="/articles/iplc-iepl-relay-difference/">IPLC 与 IEPL 专线科普</a>
+            <a href="/articles/clash-node-timeout-fix/">节点超时排查指南</a>
+          </div>
+
+          <MiniGlossaryAndPitfalls />
+        </section>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .brand-hero { position: relative; overflow: hidden; padding: 1.7rem 1.95rem; margin-bottom: 1.4rem; }
+  .brand-hero.is-featured { border: 1.5px solid var(--brand-mint); }
+  .bh-glow {
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(191, 227, 208, 0.55) 0%, rgba(191, 227, 208, 0) 70%);
+    pointer-events: none;
+  }
+  .plan-quick-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.95rem;
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .plan-quick-strip div { display: flex; flex-direction: column; gap: 2px; }
+  .plan-quick-strip span { font-size: 0.73rem; color: var(--ink-muted); font-weight: 700; }
+  .plan-quick-strip strong { font-size: 0.84rem; color: var(--ink); }
+  .related-guides-strip {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1.15rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    font-size: 0.84rem;
+  }
+  .related-guides-strip a { color: var(--brand-mint-text); font-weight: 700; }
+  .related-guides-strip a:hover { text-decoration: underline; }
+  @media (max-width: 820px) {
+    .plan-quick-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .bh-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.2rem;
+    padding-bottom: 1.1rem;
+    margin-bottom: 0.95rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .bh-id { display: flex; align-items: flex-start; gap: 1rem; max-width: 700px; }
+  .bh-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.45rem; }
+  .brand-hero h1 { font-size: clamp(1.42rem, 2.3vw, 1.9rem); margin: 0 0 0.35rem; }
+  .bh-pos { margin: 0; font-size: 0.89rem; color: var(--ink-muted); }
+  .bh-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+
+  .brand-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .toc-chip {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.24rem 0.65rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+  }
+  .toc-chip:hover { background: var(--brand-mint-soft); border-color: var(--brand-mint); color: var(--ink); }
+
+  .two-col-section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 1.2rem;
+  }
+  .detail-box {
+    padding: 1.4rem 1.55rem;
+    scroll-margin-top: calc(var(--header-height) + 18px);
+  }
+  .full-box { margin-bottom: 1.2rem; }
+  .detail-box h2 { font-size: 1.15rem; margin-bottom: 0.85rem; }
+
+  .intro-paragraphs p { font-size: 0.94rem; line-height: 1.84; margin-bottom: 0.9rem; }
+  .intro-paragraphs p:last-child { margin-bottom: 0; }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.79rem;
+    color: var(--ink-muted);
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+  .clean-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.48rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .extra-link { margin-top: 1rem; }
+
+  .box-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.45rem;
+  }
+  .box-head-row h2 { margin: 0; }
+  .sub-tip { font-size: 0.84rem; color: var(--ink-muted); margin-bottom: 0.95rem; }
+  .plan-table {
+    width: 100%;
+    min-width: 680px;
+    font-size: 0.86rem;
+    border: 1px solid var(--border);
+  }
+  .plan-table th {
+    background: var(--bg-cream);
+    padding: 0.7rem 0.8rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .plan-table td {
+    padding: 0.72rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .plan-table tr:last-child td { border-bottom: none; }
+  .muted-cell { color: var(--ink-muted); font-size: 0.82rem; }
+  .coupon-note {
+    margin-top: 0.9rem;
+    padding: 0.65rem 0.9rem;
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+  }
+
+  .spec-dl { margin: 0; display: grid; gap: 0.58rem; }
+  .spec-dl div {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 0.6rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  .spec-dl div:last-child { border-bottom: none; padding-bottom: 0; }
+  .spec-dl dt { font-weight: 700; color: var(--ink); }
+  .spec-dl dd { margin: 0; color: var(--ink-soft); }
+  .inline-link { color: var(--brand-mint-text); font-weight: 700; }
+  .inline-link:hover { text-decoration: underline; }
+
+  .faq-section { margin: 2rem 0; scroll-margin-top: calc(var(--header-height) + 18px); }
+  .faq-section h2 { margin-bottom: 1rem; }
+
+  .cta-box {
+    padding: 1.35rem 1.65rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2.2rem;
+    scroll-margin-top: calc(var(--header-height) + 18px);
+  }
+  .cta-box h3 { margin: 0 0 0.25rem; }
+  .cta-box p { margin: 0; font-size: 0.88rem; color: var(--ink); }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .rb-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .rb-head { display: flex; align-items: center; gap: 0.7rem; }
+  .rb-head h3 { margin: 0; font-size: 1rem; }
+  .rb-tier { font-size: 0.73rem; color: var(--ink-muted); }
+  .rb-card p { margin: 0; font-size: 0.83rem; flex: 1; }
+  .rb-links {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 820px) {
+    .two-col-section, .related-grid { grid-template-columns: 1fr; }
+    .brand-hero { padding: 1.25rem; }
+    .spec-dl div { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>

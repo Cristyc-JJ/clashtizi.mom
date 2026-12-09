@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import TopicHub from '@components/Hub/TopicHub.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) => a.data.articleType === 'pillar' || a.data.articleType === 'brand');
+---
+
+<TopicHub
+  title="2026机场排行榜与梯子排行榜｜12家机场品牌资料、套餐与服务特点整理"
+  h1="2026机场排行榜：12家机场品牌资料、套餐与服务特点整理"
+  description="提供机场排行榜、梯子排行榜与 Clash 机场对照表。坚持透明标注原则：展示顺序为项目资料默认顺序，不将未实测数据包装为虚假速度排名。"
+  kicker="RANKING & BENCHMARK · 透明对照榜单"
+  canonicalPath="/airport-ranking/"
+  breadcrumbLabel="机场排行榜"
+  accent="sky"
+  directAnswer="负责任的排行榜必须公开评测方法、实测环境与数据更新日期。当前首批 8 家品牌档案均已建立统一字段，在实测日志补充完毕前，展示顺序仅代表默认登记顺序而非性能高低。"
+  articles={articles}
+  allArticles={all}
+  showBrands={true}
+  quickLinks={[
+    { label: '查看评测方法与可信度中心', href: '/about/' },
+    { label: '打开交互品牌对比', href: '/brands/#compare' },
+    { label: 'Clash 机场推荐', href: '/clash-airport/' },
+  ]}
+/>

@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import TopicHub from '@components/Hub/TopicHub.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) => a.data.category === '梯子推荐' || a.id === '2026-airport-recommendation-guide');
+---
+
+<TopicHub
+  title="梯子推荐与选择指南｜2026稳定、高速、便宜梯子评测汇总"
+  h1="梯子推荐专栏：按场景筛选适合自己的高速稳定网络方案"
+  description="汇总梯子推荐、2026梯子推荐、稳定梯子、高速梯子与便宜梯子深度文章，帮助新手与进阶用户建立清晰的评估框架。"
+  kicker="LADDER GUIDE · 梯子推荐一级专栏"
+  canonicalPath="/ladder/"
+  breadcrumbLabel="梯子推荐"
+  accent="peach"
+  directAnswer="不同用户对梯子的核心诉求截然不同：远程办公与查资料优先看稳定与低丢包，4K 流媒体与大文件同步侧重带宽与高流量，轻度日常使用则更适合控制月付预算或选用不限时流量包。"
+  articles={articles}
+  allArticles={all}
+  showBrands={true}
+  quickLinks={[
+    { label: '2026梯子推荐', href: '/2026/' },
+    { label: '稳定梯子推荐', href: '/stable-airport/' },
+    { label: '便宜梯子推荐', href: '/cheap-airport/' },
+    { label: '梯子排行榜', href: '/airport-ranking/' },
+  ]}
+/>

@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import TopicHub from '@components/Hub/TopicHub.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) => a.data.category === '故障课堂');
+---
+
+<TopicHub
+  title="Clash常见故障解决指南｜节点超时、订阅失败与网络连接异常排查"
+  h1="Clash常见故障解决指南：节点超时、订阅失败与网络连接异常排查"
+  description="针对 Clash 节点超时、订阅导入失败、更新订阅失败、系统代理失效、TUN 虚拟网卡异常、DNS 污染及 ChatGPT/Gemini 地区报错提供标准化排障手册。"
+  kicker="TROUBLESHOOTING · 故障课堂一级专栏"
+  canonicalPath="/fix/"
+  breadcrumbLabel="故障课堂"
+  accent="peach"
+  directAnswer="90% 的代理故障可按四层快速定位：先查本地时间与基础联网，再查订阅有效性与节点可用性，第三步查系统代理/TUN 模式与端口冲突，最后核对 DNS 与目标站点地区风控。"
+  articles={articles}
+  allArticles={all}
+  quickLinks={[
+    { label: '节点超时排查', href: '/articles/clash-node-timeout-fix/' },
+    { label: '订阅导入失败', href: '/articles/clash-subscription-import-failed/' },
+    { label: 'TUN网卡故障', href: '/articles/tun-virtual-nic-not-working/' },
+    { label: 'ChatGPT/Gemini排查', href: '/articles/chatgpt-gemini-connection-troubleshooting/' },
+  ]}
+/>

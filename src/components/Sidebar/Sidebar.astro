@@ -1,0 +1,359 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { AIRPORT_BRANDS } from '@data/brands/index';
+
+interface Props {
+  articles: CollectionEntry<'articles'>[];
+}
+
+const { articles } = Astro.props;
+
+const popular = [...articles]
+  .filter((a) => a.data.popularRank !== undefined || a.data.featured)
+  .sort((a, b) => (a.data.popularRank ?? 99) - (b.data.popularRank ?? 99))
+  .slice(0, 5);
+
+const latest = [...articles]
+  .sort((a, b) => b.data.updatedAt.localeCompare(a.data.updatedAt))
+  .slice(0, 5);
+
+const topics = [
+  { name: '2026梯子推荐', href: '/2026/' },
+  { name: '机场推荐专题', href: '/airport-recommendation/' },
+  { name: 'Clash机场推荐', href: '/clash-airport/' },
+  { name: '稳定梯子专题', href: '/stable-airport/' },
+  { name: 'Clash新手入门', href: '/clash-guide/' },
+  { name: '故障排查课堂', href: '/fix/' },
+];
+
+const topBrands = AIRPORT_BRANDS.slice(0, 5);
+
+const knowledge = [
+  { term: 'Mihomo 内核详解', href: '/articles/what-is-mihomo-core/' },
+  { term: 'IPLC / IEPL 与中转线路', href: '/articles/iplc-iepl-relay-difference/' },
+  { term: '套餐流量倍率与带宽', href: '/articles/airport-traffic-multiplier-bandwidth-guide/' },
+  { term: 'Clash TUN 模式教程', href: '/articles/clash-verge-rev-tun-mode/' },
+];
+---
+
+<aside class="editorial-sidebar" data-collapsible-sidebar aria-label="可收缩侧边栏">
+  <div class="sb-sticky-shell">
+    <div class="sb-toolbar">
+      <span class="sb-toolbar-label">侧边导览</span>
+      <button
+        type="button"
+        class="sb-collapse-btn"
+        data-sidebar-toggle
+        aria-expanded="true"
+        title="收起或展开侧边栏"
+      >
+        <span data-toggle-text>收起</span>
+        <span class="sb-toggle-icon" aria-hidden="true">⟩</span>
+      </button>
+    </div>
+
+    <div class="sb-scroll-body" data-sidebar-body>
+      <!-- 机场品牌入口 -->
+      <section class="manga-card sb-box">
+        <div class="sb-head">
+          <h3 class="sb-title">重点机场入口</h3>
+          <a href="/brands/" class="sb-more">全部12家 →</a>
+        </div>
+        <ul class="sb-brand-list">
+          {topBrands.map((b) => (
+            <li>
+              <a href={`/brands/${b.slug}/`} class="sb-brand-link">
+                <span class="sb-brand-name">{b.name}</span>
+                <span class:list={['sb-tier-pill', { 'is-top': b.recommendationLevel === '主推', 'is-sub': b.recommendationLevel === '次推' }]}>
+                  {b.recommendationLevel === '主推' ? '第一推荐' : b.recommendationLevel === '次推' ? b.tierLabel.replace('本期', '') : '收录'}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 热门文章 -->
+      <section class="manga-card sb-box">
+        <h3 class="sb-title">热门文章</h3>
+        <ol class="sb-rank-list">
+          {popular.map((item, idx) => (
+            <li>
+              <span class="rank-num">{idx + 1}</span>
+              <a href={`/articles/${item.id}/`}>{item.data.title}</a>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- 最新文章 -->
+      <section class="manga-card sb-box">
+        <h3 class="sb-title">最新更新</h3>
+        <ul class="sb-simple-list">
+          {latest.map((item) => (
+            <li>
+              <a href={`/articles/${item.id}/`}>{item.data.title}</a>
+              <span class="sb-date">{item.data.updatedAt}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 推荐专题 -->
+      <section class="manga-card sb-box">
+        <h3 class="sb-title">推荐专题</h3>
+        <div class="sb-chip-grid">
+          {topics.map((t) => (
+            <a href={t.href} class="sb-chip">{t.name}</a>
+          ))}
+        </div>
+      </section>
+
+      <!-- 相关知识 -->
+      <section class="manga-card sb-box">
+        <h3 class="sb-title">核心网络知识</h3>
+        <ul class="sb-simple-list">
+          {knowledge.map((k) => (
+            <li><a href={k.href}>{k.term}</a></li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
+</aside>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('[data-collapsible-sidebar]').forEach((aside) => {
+      const btn = aside.querySelector('[data-sidebar-toggle]');
+      const textEl = aside.querySelector('[data-toggle-text]');
+      const parentGrid = aside.parentElement;
+      if (!btn) return;
+
+      btn.addEventListener('click', () => {
+        const collapsed = aside.classList.toggle('is-collapsed');
+        parentGrid?.classList.toggle('sidebar-collapsed', collapsed);
+        btn.setAttribute('aria-expanded', String(!collapsed));
+        if (textEl) textEl.textContent = collapsed ? '展开' : '收起';
+      });
+    });
+  })();
+</script>
+
+<style>
+  .editorial-sidebar {
+    min-width: 0;
+    transition: width 0.24s var(--ease-smooth);
+  }
+  .sb-sticky-shell {
+    position: sticky;
+    top: calc(var(--header-height) + 16px);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .sb-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.48rem 0.75rem;
+    background: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-xs);
+  }
+  .sb-toolbar-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--ink-muted);
+    letter-spacing: 0.03em;
+  }
+  .sb-collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.22rem 0.58rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-cream);
+    color: var(--ink);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sb-collapse-btn:hover {
+    background: var(--brand-mint-soft);
+    border-color: var(--brand-mint);
+  }
+  .sb-toggle-icon {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+  .sb-scroll-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    max-height: calc(100vh - var(--header-height) - 86px);
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+    transition: opacity 0.2s ease, max-height 0.25s ease;
+  }
+  .sb-scroll-body::-webkit-scrollbar {
+    width: 5px;
+  }
+  .sb-scroll-body::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+  }
+
+  /* Collapsed State */
+  .editorial-sidebar.is-collapsed .sb-scroll-body {
+    display: none;
+  }
+  .editorial-sidebar.is-collapsed .sb-toolbar-label {
+    display: none;
+  }
+  .editorial-sidebar.is-collapsed .sb-toolbar {
+    justify-content: center;
+    padding: 0.45rem;
+  }
+  .editorial-sidebar.is-collapsed .sb-toggle-icon {
+    transform: rotate(180deg);
+  }
+
+  /* Parent Grid expands smoothly when sidebar collapses */
+  :global(.sidebar-collapsed) {
+    grid-template-columns: minmax(0, 1fr) 74px !important;
+  }
+
+  .sb-box {
+    padding: 0.95rem 1.05rem;
+  }
+  .sb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sb-head .sb-title {
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+  .sb-more {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--brand-mint-text);
+  }
+  .sb-title {
+    font-size: 0.88rem;
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
+  }
+  .sb-brand-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.28rem;
+  }
+  .sb-brand-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.36rem 0.5rem;
+    border-radius: var(--radius-xs);
+    font-size: 0.84rem;
+  }
+  .sb-brand-link:hover { background: var(--brand-mint-soft); }
+  .sb-brand-name { font-weight: 700; color: var(--ink); }
+  .sb-tier-pill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.1rem 0.42rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-cream);
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+  }
+  .sb-tier-pill.is-top { background: var(--brand-mint); color: var(--ink); border-color: #A2D2B8; }
+  .sb-tier-pill.is-sub { background: var(--accent-blue); color: var(--ink); border-color: #C7D7E8; }
+
+  .sb-rank-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.52rem;
+  }
+  .sb-rank-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    line-height: 1.42;
+  }
+  .rank-num {
+    flex: none;
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    background: var(--brand-mint-soft);
+    color: var(--brand-mint-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+  .sb-rank-list a:hover,
+  .sb-simple-list a:hover { color: var(--brand-mint-text); }
+  .sb-simple-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .sb-simple-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 0.82rem;
+    line-height: 1.42;
+  }
+  .sb-date { font-size: 0.71rem; color: var(--ink-muted); }
+  .sb-chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .sb-chip {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.24rem 0.58rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+  }
+  .sb-chip:hover {
+    background: var(--brand-mint-soft);
+    border-color: var(--brand-mint);
+    color: var(--ink);
+  }
+
+  @media (max-width: 1024px) {
+    .sb-sticky-shell { position: static; }
+    .sb-scroll-body { max-height: none; overflow: visible; padding-right: 0; }
+    :global(.sidebar-collapsed) { grid-template-columns: 1fr !important; }
+  }
+</style>

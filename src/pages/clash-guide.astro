@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import TopicHub from '@components/Hub/TopicHub.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) =>
+  ['clash-complete-beginner-guide', 'what-is-mihomo-core', 'windows-11-clash-verge-rev-install', 'clash-verge-rev-subscription-import', 'clash-verge-rev-update-subscription', 'clash-verge-rev-proxy-modes', 'clash-verge-rev-tun-mode', 'clash-yaml-config-basics'].includes(a.id)
+);
+---
+
+<TopicHub
+  title="Clash新手入门与订阅导入专题｜从Mihomo内核到日常使用"
+  h1="Clash完整入门专题：五步掌握安装、订阅、分流与TUN模式"
+  description="专为初次接触 Clash 与 Mihomo 内核的新手打造，按学习顺序组织安装、订阅导入、自动更新、规则模式与 YAML 配置文件基础教程。"
+  kicker="CLASH BEGINNER · 新手零基础专题"
+  canonicalPath="/clash-guide/"
+  breadcrumbLabel="Clash新手教程"
+  accent="lavender"
+  directAnswer="新手上手 Clash 只需按顺序完成五步：安装基于 Mihomo 内核的客户端 → 导入机场 Clash 订阅 → 开启规则模式（Rule）→ 选择低延迟可用节点 → 启用系统代理或 TUN 模式。"
+  articles={articles}
+  allArticles={all}
+  quickLinks={[
+    { label: '阅读 Clash 完整入门支柱文', href: '/articles/clash-complete-beginner-guide/' },
+    { label: 'Mihomo 内核是什么', href: '/articles/what-is-mihomo-core/' },
+    { label: 'Clash YAML 入门', href: '/articles/clash-yaml-config-basics/' },
+  ]}
+/>

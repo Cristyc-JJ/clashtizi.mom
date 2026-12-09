@@ -1,0 +1,56 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<a href="/" class="brand-logo" aria-label="Clash梯子 首页">
+  <span class="brand-logo-mark" aria-hidden="true">
+    <svg viewBox="0 0 40 40" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="#BFE3D0" stroke="#303942" stroke-width="1.8" />
+      <path d="M10 23.5 L30.5 11.5 L24.5 29.5 L18 23.8 Z" fill="#FFFFFF" stroke="#303942" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M30.5 11.5 L18 23.8 L18 28.5 L21.8 25.8" stroke="#303942" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </span>
+  {!compact && (
+    <span class="brand-logo-text">
+      <span class="brand-cn">Clash梯子</span>
+      <span class="brand-en">CLASH TIZI</span>
+    </span>
+  )}
+</a>
+
+<style>
+  .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+  }
+  .brand-logo-mark {
+    display: inline-flex;
+    transition: transform 0.2s var(--ease-smooth);
+  }
+  .brand-logo:hover .brand-logo-mark {
+    transform: translateY(-1px);
+  }
+  .brand-logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .brand-cn {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .brand-en {
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+</style>

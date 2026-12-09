@@ -1,0 +1,323 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Navigation/Breadcrumbs.astro';
+import BrandLogoMark from '@components/Brands/BrandLogoMark.astro';
+import BrandComparisonTable from '@components/Comparison/BrandComparisonTable.astro';
+import Top3Compare from '@components/Blocks/Top3Compare.astro';
+import MiniGlossaryAndPitfalls from '@components/Blocks/MiniGlossaryAndPitfalls.astro';
+import ArticleCard from '@components/Cards/ArticleCard.astro';
+import FaqAccordion from '@components/FAQ/FaqAccordion.astro';
+import {
+  AIRPORT_BRANDS,
+  FEATURED_PRIMARY,
+  FEATURED_SECONDARY,
+  STANDARD_BRANDS,
+} from '@data/brands/index';
+import { buildBreadcrumbSchema, buildCollectionSchema, buildFaqSchema, buildItemListSchema } from '@data/schema';
+
+const allArticles = await getCollection('articles');
+const relatedArticles = allArticles
+  .filter((a) => a.data.category === '机场推荐' || a.id === '2026-clash-airport-recommendation' || a.id === 'iplc-iepl-relay-difference')
+  .slice(0, 6);
+
+const faqs = [
+  {
+    q: '2026 年选择机场时，如何理解首页与本页的推荐顺序？',
+    a: '本页严格遵循全站统一顺序：第一推荐边缘节点、第二推荐极连云、第三推荐光年梯，随后完整收录其余 9 家品牌。该顺序为编辑推荐展示层级，并非实测速度排行榜。',
+  },
+  {
+    q: '如何避免买到超售严重或流量倍率不透明的机场？',
+    a: '建议始终先选购月付入门档测试本地宽带在晚高峰（20:00–23:00）的丢包与延迟表现，并在面板确认各节点的流量倍率标识（如 1x、2x 或 0.5x），切勿在未验证前一次性购买长周期年付。',
+  },
+  {
+    q: '这里的 12 家机场都支持 Clash / Mihomo 订阅吗？',
+    a: '目前收录的 12 家机场均面向主流 Clash / Mihomo（Clash Verge Rev、FlClash、Clash Mi）与 iOS Shadowrocket 订阅工作流，具体协议明细以注册后控制台下发的订阅文件为准。',
+  },
+];
+
+const breadcrumbs = [{ label: '机场推荐专题' }];
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildCollectionSchema(
+    '2026机场推荐专题与12家品牌对比指南',
+    '涵盖第一推荐边缘节点、第二推荐极连云、第三推荐光年梯与其余 9 家收录机场的完整对比、Clash兼容性与选购知识。',
+    '/airport-recommendation/'
+  ),
+  buildItemListSchema(
+    '机场推荐列表（12家）',
+    AIRPORT_BRANDS.map((b) => ({ name: b.name, url: `/brands/${b.slug}/` }))
+  ),
+  buildFaqSchema(faqs),
+].filter(Boolean) as Record<string, unknown>[];
+---
+
+<BaseLayout
+  title="2026机场推荐专题｜边缘节点、极连云、光年梯与12家机场对比指南"
+  description="2026机场推荐专题：按统一编辑推荐顺序呈现第一推荐边缘节点、第二推荐极连云、第三推荐光年梯及全部12家机场收录、静态对比表、Clash兼容性与选购知识。"
+  canonicalPath="/airport-recommendation/"
+  schemas={schemas}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={breadcrumbs} />
+
+      <!-- 1. 专题介绍 -->
+      <div class="manga-card ar-hero">
+        <span class="section-kicker">AIRPORT RECOMMENDATION · 2026机场推荐专题</span>
+        <h1>2026机场推荐专题：12家机场品牌分层展示与选购指南</h1>
+        <p class="ar-desc">
+          本专题按照全站统一层级组织：先突出展示本期第一推荐（边缘节点）与两家次推品牌（极连云、光年梯），随后完整收录其余 9 家机场，并提供静态对比表、Clash 兼容性说明与理性选购知识。
+        </p>
+        <div class="ar-note">
+          <strong>透明声明：</strong>展示顺序为编辑推荐与建档顺序，不构成实测性能排名；所有尚未获取原始静态价目表的字段均如实标注「待补充」，请点击对应注册入口查看控制台实时套餐。
+        </div>
+      </div>
+
+      <!-- 2. 第一推荐：边缘节点 -->
+      <div class="ar-block">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">NO.1 PRIMARY · 第一推荐</span>
+            <h2>第一推荐：{FEATURED_PRIMARY.name}</h2>
+          </div>
+        </div>
+        <article class="manga-card primary-card">
+          <div class="pc-head">
+            <div class="pc-id">
+              <BrandLogoMark brand={FEATURED_PRIMARY} size="lg" />
+              <div>
+                <div class="pc-badges">
+                  <span class="manga-badge manga-badge-mint">{FEATURED_PRIMARY.tierLabel}</span>
+                  <span class="verify-tag">{FEATURED_PRIMARY.verificationStatus}</span>
+                </div>
+                <h3><a href={`/brands/${FEATURED_PRIMARY.slug}/`}>{FEATURED_PRIMARY.name}（{FEATURED_PRIMARY.englishName}）</a></h3>
+                <p class="pc-pos">{FEATURED_PRIMARY.brandPosition}</p>
+              </div>
+            </div>
+            <div class="pc-actions">
+              <a href={FEATURED_PRIMARY.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-ink">立即注册 ↗</a>
+              <a href={`/brands/${FEATURED_PRIMARY.slug}/`} class="btn btn-primary">查看品牌详情</a>
+            </div>
+          </div>
+          <p class="pc-summary">{FEATURED_PRIMARY.shortDescription}</p>
+          <ul class="pc-features">
+            {FEATURED_PRIMARY.features.map((f) => <li>{f}</li>)}
+          </ul>
+        </article>
+      </div>
+
+      <!-- 3 & 4. 第二推荐极连云 & 第三推荐光年梯 -->
+      <div class="ar-block">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">NO.2 & NO.3 · 次推品牌</span>
+            <h2>第二推荐：极连云 & 第三推荐：光年梯</h2>
+          </div>
+        </div>
+        <div class="secondary-grid">
+          {FEATURED_SECONDARY.map((b) => (
+            <article class="manga-card secondary-card">
+              <div class="sc-id">
+                <BrandLogoMark brand={b} size="md" />
+                <div>
+                  <span class="manga-badge manga-badge-blue">{b.tierLabel}</span>
+                  <h3><a href={`/brands/${b.slug}/`}>{b.name}</a></h3>
+                </div>
+              </div>
+              <p class="sc-summary">{b.shortDescription}</p>
+              <div class="sc-actions">
+                <a href={`/brands/${b.slug}/`} class="btn btn-sm btn-secondary">查看品牌详情</a>
+                <a href={b.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">前往品牌入口 ↗</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <!-- 5. 其他 9 家机场完整收录 -->
+      <div class="ar-block">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">DIRECTORY · 普通收录</span>
+            <h2>其他 9 家机场完整收录</h2>
+          </div>
+        </div>
+        <div class="others-grid">
+          {STANDARD_BRANDS.map((b) => (
+            <article class="manga-card manga-card-interactive other-card">
+              <div class="oc-top">
+                <BrandLogoMark brand={b} size="sm" />
+                <div>
+                  <h3><a href={`/brands/${b.slug}/`}>{b.name}</a></h3>
+                  <span class="oc-order">顺序 #{b.displayOrder} · {b.tierLabel}</span>
+                </div>
+              </div>
+              <p class="oc-desc">{b.shortDescription}</p>
+              <div class="oc-links">
+                <a href={`/brands/${b.slug}/`}>查看品牌详情</a>
+                <a href={b.registrationUrl} target="_blank" rel="noopener noreferrer" class="oc-reg">前往品牌入口 ↗</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <!-- 6 & 7. 三大推荐对比 + 全站 12 家机场对比表 -->
+      <div class="ar-block">
+        <Top3Compare />
+      </div>
+
+      <div class="ar-block">
+        <h2>12 家机场品牌对比表与静态套餐周期比较</h2>
+        <BrandComparisonTable showInteractiveCompare={true} />
+        <MiniGlossaryAndPitfalls />
+      </div>
+
+      <!-- 8 & 9. Clash 兼容性与机场选择知识 -->
+      <div class="ar-block knowledge-grid">
+        <div class="manga-card k-box">
+          <h3>Clash 与 Mihomo 兼容性要点</h3>
+          <p>选择机场时，确认其后台提供标准 Clash YAML 订阅链接非常重要。2026 年主流客户端（Clash Verge Rev、FlClash、Clash Mi）均采用 Mihomo 内核，支持更完善的规则分流（Rule）、Fake-IP DNS 防泄漏以及 VLESS / Hysteria2 等现代传输协议。</p>
+          <a href="/clash-airport/" class="inline-go">查看 Clash 机场专题 →</a>
+        </div>
+        <div class="manga-card k-box">
+          <h3>理性选机场的 4 条核心原则</h3>
+          <ul>
+            <li>首次使用一律优先月付档位，验证晚高峰（20:00–23:00）真实延迟与丢包。</li>
+            <li>核算实际单价时把「节点流量倍率」纳入计算，不只看标称总流量。</li>
+            <li>核心办公与高频 AI 用户建议准备「主力月付 + 按量备用」双订阅。</li>
+            <li>优先关注客户端规则维护质量与异常排障文档是否完善。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 10. FAQ -->
+      <div class="ar-block">
+        <h2>机场推荐常见问题 FAQ</h2>
+        <FaqAccordion items={faqs} compact={true} />
+      </div>
+
+      <!-- 11. 相关品牌与推荐文章 -->
+      <div class="ar-block">
+        <h2>相关机场选型与线路深度文章</h2>
+        <div class="articles-grid">
+          {relatedArticles.map((art) => <ArticleCard article={art} compact={true} />)}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ar-hero { padding: 1.8rem 2rem; margin-bottom: 2.2rem; }
+  .ar-hero h1 { margin: 0.25rem 0 0.65rem; }
+  .ar-desc { max-width: 780px; margin-bottom: 1rem; }
+  .ar-note {
+    background: var(--brand-mint-soft);
+    border: 1px solid var(--brand-mint);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem 1rem;
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+  .ar-block { margin-bottom: 2.8rem; }
+
+  .primary-card {
+    padding: 1.7rem 1.9rem;
+    border: 1.5px solid var(--brand-mint);
+  }
+  .pc-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.2rem;
+    padding-bottom: 1.15rem;
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .pc-id { display: flex; gap: 1rem; align-items: flex-start; }
+  .pc-badges { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.35rem; }
+  .pc-id h3 { margin: 0; font-size: 1.4rem; }
+  .pc-pos { margin: 0.25rem 0 0; font-size: 0.86rem; color: var(--ink-muted); }
+  .pc-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+  .pc-summary { font-size: 0.93rem; line-height: 1.8; margin-bottom: 1rem; }
+  .pc-features {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem 1.2rem;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+
+  .secondary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+  .secondary-card {
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .sc-id { display: flex; align-items: center; gap: 0.85rem; }
+  .sc-id h3 { margin: 0.2rem 0 0; font-size: 1.15rem; }
+  .sc-summary { margin: 0; font-size: 0.88rem; flex: 1; }
+  .sc-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+
+  .others-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .other-card {
+    padding: 1.1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .oc-top { display: flex; align-items: center; gap: 0.7rem; }
+  .oc-top h3 { margin: 0; font-size: 1rem; }
+  .oc-order { font-size: 0.74rem; color: var(--ink-muted); }
+  .oc-desc { margin: 0; font-size: 0.83rem; flex: 1; }
+  .oc-links {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .oc-reg { color: var(--brand-mint-text); }
+
+  .knowledge-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
+  .k-box { padding: 1.4rem 1.5rem; }
+  .k-box h3 { margin-bottom: 0.7rem; }
+  .k-box p, .k-box li { font-size: 0.9rem; color: var(--ink-soft); }
+  .k-box ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; }
+  .inline-go { font-size: 0.86rem; font-weight: 700; color: var(--brand-mint-text); }
+
+  .articles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (max-width: 900px) {
+    .others-grid, .articles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .ar-hero, .primary-card { padding: 1.25rem; }
+    .pc-features, .secondary-grid, .others-grid, .knowledge-grid, .articles-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

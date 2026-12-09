@@ -1,0 +1,134 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Navigation/Breadcrumbs.astro';
+import FaqAccordion, { type FaqItem } from '@components/FAQ/FaqAccordion.astro';
+import TiTiMascot from '@components/Mascot/TiTiMascot.astro';
+import { buildBreadcrumbSchema, buildFaqSchema } from '@data/schema';
+
+const faqGroups: { id: string; title: string; items: FaqItem[] }[] = [
+  {
+    id: 'selection',
+    title: '一、梯子推荐与机场选型（10 题）',
+    items: [
+      { q: '梯子、机场和 Clash 客户端分别是什么关系？', a: '机场是提供跨境代理节点与订阅链接的服务商；Clash（如 Clash Verge Rev、FlClash）是安装在电脑或手机上的客户端软件，负责拉取订阅并执行分流规则；“梯子”通常是普通用户对整套代理上网方案的统称。' },
+      { q: '2026年新手第一次买机场，建议月付还是直接年付？', a: '强烈建议首次接触任意新品牌时先选择月付入门档测试本地宽带（电信/联通/移动）在晚高峰 20:00–23:00 的真实表现，确认节点稳定且符合预期后再评估是否续费长周期年付。' },
+      { q: '不限时按量流量包适合哪些用户？', a: '适合每月使用流量较少（如 10GB–30GB）、仅偶尔查阅资料或收发邮件的低频用户，也非常适合作为主力月付机场之外的第二备用订阅。' },
+      { q: '首页「边缘节点、极连云、光年梯」的顺序是测速性能排名吗？', a: '不是。该顺序为 Clash梯子 编辑部设定的展示与推荐顺序，不构成实测跑分排名。未完成多运营商实测的品牌数据均如实标注核验状态。' },
+      { q: '为什么选便宜机场时不能只看标称月费？', a: '部分超低价套餐存在严重超售或高流量倍率（如 2x、3x 倍率），折算后的实际有效单价反而更高，且晚高峰丢包严重。核算预算时应结合有效流量、倍率与线路架构综合评估。' },
+      { q: '机场节点数量越多就一定越好用吗？', a: '不一定。100+ 节点如果集中在单一脆弱入口，晚高峰同样会整体拥堵；具备多线 BGP 入口或 IPLC/IEPL 专线的精选节点往往比单纯堆数量的节点更稳。' },
+      { q: '一台电脑加两台手机可以共用同一个机场订阅吗？', a: '多数机场允许个人多设备使用，但部分套餐会限制同时在线 IP 数或设备数。如边缘节点参考资料标注不限同时在线设备数，而其他品牌需在控制台确认设备上限，切勿公开分享订阅链接。' },
+      { q: '为什么不同参考渠道里的限时年付价格偶尔不一致？', a: '机场会按季度或节日调整限时活动价格与对应流量档位（例如边缘节点在不同参考资料中曾出现 ¥89 与 ¥98 记录）。下单前请务必以品牌入口商店页实时显示的价格与流量为准。' },
+      { q: '优惠码折后价和套餐原价有什么区别？', a: '部分参考优惠码仅适用于首次下单或特定周期，续费时可能恢复原价。核算长期成本时应同时查看原价与结账页实时折扣说明。' },
+      { q: '高频远程办公用户如何降低单一机场临时维护的风险？', a: '建议采用「主力月付专线机场 + 1 个不限时按量流量包」的双订阅组合，主力维护时 3 秒切换至备用订阅，避免耽误重要会议或提交。' },
+    ],
+  },
+  {
+    id: 'clients',
+    title: '二、Clash 与多平台客户端配置（8 题）',
+    items: [
+      { q: 'Windows 11 推荐安装哪款 Clash 客户端？', a: '推荐优先使用内置 Mihomo 内核的 Clash Verge Rev，或跨平台轻量化客户端 FlClash，两者均保持活跃维护且界面清晰。' },
+      { q: 'iPhone 和 iPad 怎么导入机场订阅？', a: 'iOS 设备常用 Shadowrocket（小火箭），在机场控制台复制订阅链接后，打开 Shadowrocket 点击右上角「+」，类型选 Subscribe，粘贴 URL 保存并更新即可。' },
+      { q: 'Android 安卓手机有哪些好用的 Clash 客户端？', a: '目前推荐 FlClash 或 Clash Mi，均基于 Mihomo 内核，支持 VLESS、Hysteria 2 等新协议并可直接导入标准 Clash YAML 订阅。' },
+      { q: 'Clash 规则模式（Rule）、全局模式（Global）和直连模式（Direct）有什么区别？', a: '规则模式会自动让国内网站直连、海外网站走代理，日常最推荐；全局模式会让所有请求都走代理，通常仅在排查规则异常时临时开启；直连模式则所有流量均不经代理。' },
+      { q: '什么时候需要开启 Clash Verge Rev 的 TUN 模式？', a: '当你发现浏览器能正常访问海外网页，但 Git、npm、Python、桌面聊天软件或游戏不走代理时，安装服务模式并开启 TUN 虚拟网卡即可在底层接管全部系统流量。' },
+      { q: 'Clash 订阅需要多久更新一次？', a: '建议在客户端订阅属性中开启自动更新（例如每 12 或 24 小时一次），以便在机场更换节点 IP 或维护入口时自动同步最新配置。' },
+      { q: '导入订阅后提示 YAML 解析错误怎么办？', a: '首先确认复制的是 Clash 专用订阅链接而非通用 Base64 链接，其次检查链接首尾是否混入空格，最后确认客户端已切换至较新的 Mihomo 内核。' },
+      { q: 'Clash YAML 配置文件里 proxies、proxy-groups 和 rules 分别是什么？', a: 'proxies 存放所有节点服务器参数；proxy-groups 定义策略组（如手动选择、自动测速、故障转移）；rules 决定不同域名或 IP 应该直连、拦截还是走指定策略组。' },
+    ],
+  },
+  {
+    id: 'network',
+    title: '三、网络线路、协议与倍率知识（7 题）',
+    items: [
+      { q: 'IPLC 和 IEPL 专线有什么区别？', a: '两者均为跨境内网专线、不经过普通公网国际出口拥堵链路。IPLC 偏向传统点对点电路专线，IEPL 基于以太网封装、扩展与多协议调度更灵活，在晚高峰稳定性上均优于普通直连线路。' },
+      { q: 'BGP 三网优化中转是什么意思？', a: '指机场在国内部署接入电信、联通、移动多线 BGP 的中转机房，本地设备先低延迟连至国内中转入口，再由中转服务器稳定转发至海外落地节点。' },
+      { q: '1x 流量倍率是什么意思？遇到 2x 或 0.5x 节点怎么算？', a: '1x 表示用 1GB 计 1GB；2x 表示用 1GB 扣除套餐 2GB（常见于稀缺专线或特定地区节点）；0.5x 表示用 1GB 仅扣 0.5GB。看清节点倍率能有效防止流量过快耗尽。' },
+      { q: 'Mihomo 内核和以前的 Clash.Meta 是什么关系？', a: 'Mihomo 就是原 Clash.Meta 开源内核的更名延续版本，目前已全面支持 VLESS Reality、Hysteria 2、TUIC 等现代代理协议。' },
+      { q: 'Shadowsocks、Trojan、VLESS、Hysteria 2 该怎么区分？', a: 'Shadowsocks 与 Trojan 通用性极高，老客户端与路由器均兼容；VLESS 架构轻量且支持 Reality；Hysteria 2 基于 QUIC 协议，在弱网和高丢包宽带下吞吐优势明显。' },
+      { q: '为什么测速显示延迟 50ms，但打开网页或看视频还是很慢？', a: '因为测速延迟（URL-Test）只反映单次握手耗时，不代表可用带宽与丢包率。如果节点晚高峰丢包严重或出口负载过高，低延迟一样会出现缓冲卡顿。' },
+      { q: 'Clash 里的 Fake-IP DNS 模式有什么作用？', a: 'Fake-IP 会在本地为域名即时分配虚拟保留 IP，省去本地等待真实 DNS 解析的时间，既能加快网页首屏打开速度，也能降低本地 DNS 污染导致的连接失败。' },
+    ],
+  },
+  {
+    id: 'troubleshooting',
+    title: '四、故障排查、Google 与 AI 服务问题（7 题）',
+    items: [
+      { q: 'Clash 全部节点显示 Timeout 超时怎么办？', a: '请按顺序排查：1）核对电脑/手机系统时间与时区是否准确（误差超 60 秒会导致 TLS/VMess 握手失败）；2）确认本地基础网络正常；3）更新订阅获取最新入口 IP；4）关闭冲突的杀毒软件或旧代理工具。' },
+      { q: '开启 Clash 系统代理后国内网站也打不开了怎么办？', a: '检查当前是否误切换为「全局模式（Global）」且所选节点已失效，切换回「规则模式（Rule）」；若浏览器安装了 SwitchyOmega 等代理插件，请确认端口与 Clash 混合端口（默认 7897）一致。' },
+      { q: 'TUN 模式开启后依然无法接管终端或应用流量怎么处理？', a: 'Windows 端请确认已在 Clash Verge Rev 设置中安装并启动「服务模式（Service Mode）」，检查 Wintun 虚拟网卡驱动未被安全软件拦截，并重启客户端。' },
+      { q: 'Clash 更新订阅失败提示网络超时或证书错误怎么解决？', a: '先尝试关闭或切换「通过代理更新」开关，检查机场控制台是否更换了最新防屏蔽订阅域名，并确认本地系统根证书与时间正常。' },
+      { q: 'ChatGPT 提示地区不支持或无法登录怎么排查？', a: 'OpenAI 对出口 IP 地区有严格限制（例如香港节点通常无法访问）。请在 Clash 规则中将 OpenAI / ChatGPT 分流组单独指向日本、新加坡、台湾或美国可用节点，并清除浏览器 Cookie 后重试。' },
+      { q: 'Gemini 提示当前国家/地区不可用怎么解决？', a: '请确认当前节点出口位于支持 Gemini 的地区（如美国、日本、新加坡等），检查是否存在 IPv6 泄漏导致真实地区暴露，并确保 Google 相关域名统一走同一地区节点。' },
+      { q: 'Google 搜索底部显示错误的国家或地区（定位漂移）怎么办？', a: '因为共享节点 IP 被大量不同地区用户访问后可能触发地理位置库偏移。可切换至其他纯净度更高的落地节点，并在 Google 搜索设置中手动指定地区与语言。' },
+    ],
+  },
+];
+
+const allFaqs = faqGroups.flatMap((g) => g.items);
+const breadcrumbs = [{ label: '常见问题 FAQ' }];
+const schemas = [buildBreadcrumbSchema(breadcrumbs), buildFaqSchema(allFaqs)].filter(Boolean) as Record<string, unknown>[];
+---
+
+<BaseLayout
+  title="常见问题 FAQ（32条完整解答）｜梯子选型、Clash配置、线路与故障排查"
+  description="Clash梯子 32 条高频常见问题解答：系统覆盖梯子与机场选购、Clash Verge Rev/Shadowrocket 配置、IPLC/IEPL/倍率知识、节点超时、Google 与 ChatGPT/Gemini 连接排查。"
+  canonicalPath="/faq/"
+  schemas={schemas}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={breadcrumbs} />
+      <div class="faq-hero manga-card">
+        <div>
+          <span class="section-kicker">FAQ CENTER · 共收录 {allFaqs.length} 条高频问答</span>
+          <h1>常见问题集中解答（FAQ）：从梯子选购到 Clash 排障</h1>
+          <p>按选型决策、客户端配置、网络原理与故障排查四大场景分类整理，每条均提供直接可执行的解答。</p>
+          <div class="faq-jump">
+            {faqGroups.map((g) => <a href={`#${g.id}`} class="fj-chip">{g.title}</a>)}
+          </div>
+        </div>
+        <div class="faq-hero-mascot">
+          <TiTiMascot pose="faq" />
+        </div>
+      </div>
+
+      {faqGroups.map((group) => (
+        <section class="faq-group-sec" id={group.id}>
+          <h2>{group.title}</h2>
+          <FaqAccordion items={group.items} compact={true} />
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .faq-hero {
+    padding: 1.75rem 2rem;
+    display: grid;
+    grid-template-columns: 1.55fr 0.35fr;
+    gap: 1.5rem;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+  .faq-hero h1 { margin: 0.25rem 0 0.55rem; }
+  .faq-hero p { margin: 0 0 1rem; }
+  .faq-jump { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .fj-chip {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.25rem 0.68rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+  }
+  .fj-chip:hover { background: var(--brand-mint-soft); border-color: var(--brand-mint); color: var(--ink); }
+  .faq-hero-mascot { max-width: 130px; margin: 0 auto; }
+  .faq-group-sec { margin-bottom: 2.2rem; scroll-margin-top: calc(var(--header-height) + 20px); }
+  .faq-group-sec h2 { margin-bottom: 0.9rem; font-size: 1.24rem; }
+  @media (max-width: 760px) {
+    .faq-hero { grid-template-columns: 1fr; padding: 1.3rem 1.15rem; }
+    .faq-hero-mascot { display: none; }
+  }
+</style>

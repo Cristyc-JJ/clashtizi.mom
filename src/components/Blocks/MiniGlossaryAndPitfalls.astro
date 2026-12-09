@@ -1,0 +1,108 @@
+---
+const pitfalls = [
+  { title: '不要只看低价数字', desc: '超低月费往往伴随严重超售或高流量倍率，折算后的实际单价未必划算，首次建议月付实测。' },
+  { title: '不要只看节点数量', desc: '100+ 节点中若缺乏晚高峰可用专线或中转冗余，体验仍不如线路扎实的精选节点。' },
+  { title: '不要忽略客户端兼容', desc: 'VLESS / Hysteria 2 等新协议需搭配 Mihomo 内核（Clash Verge Rev / FlClash），旧内核无法解析。' },
+  { title: '不要忽略线路与稳定性', desc: '日常办公与 AI 使用更看重晚高峰低丢包，而非闲时单一测速峰值。' },
+];
+
+const glossary = [
+  { term: 'IPLC', desc: '国际专线电路，跨境内网直达，不经过普通公网国际出口。' },
+  { term: 'IEPL', desc: '国际以太网专线，支持多协议灵活封装，低抖动且扩展性强。' },
+  { term: 'BGP', desc: '多线智能路由入口，自动适配国内电信、联通、移动不同宽带。' },
+  { term: '1x 倍率', desc: '流量按实际消耗 1:1 计算，使用 1GB 扣除 1GB，无倍率损耗。' },
+  { term: 'V2Ray', desc: '经典代理传输协议生态，在各类桌面与移动客户端中通用度高。' },
+  { term: 'Trojan', desc: '伪装标准 TLS 流量的代理协议，兼顾稳定性与较高兼容性。' },
+  { term: 'Hysteria 2', desc: '基于 QUIC 的新一代高速协议，在弱网与高丢包环境下表现突出。' },
+  { term: 'Mihomo', desc: '原 Clash.Meta 开源内核，现为 Clash Verge Rev 与 FlClash 核心。' },
+];
+---
+
+<div class="knowledge-duo">
+  <!-- 新手常见误区 -->
+  <section class="manga-card kd-box">
+    <span class="section-kicker">PITFALLS · 避坑提醒</span>
+    <h3>新手选机场常见 4 大误区</h3>
+    <div class="pitfall-grid">
+      {pitfalls.map((p, i) => (
+        <div class="pf-item">
+          <span class="pf-num">0{i + 1}</span>
+          <div>
+            <strong>{p.title}</strong>
+            <p>{p.desc}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 术语小词典 -->
+  <section class="manga-card kd-box">
+    <span class="section-kicker">MINI GLOSSARY · 术语小词典</span>
+    <h3>选型必备 8 个网络术语速查</h3>
+    <dl class="gloss-grid">
+      {glossary.map((g) => (
+        <div class="gl-item">
+          <dt>{g.term}</dt>
+          <dd>{g.desc}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</div>
+
+<style>
+  .knowledge-duo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+  .kd-box { padding: 1.35rem 1.45rem; }
+  .kd-box h3 { margin: 0.2rem 0 0.9rem; font-size: 1.1rem; }
+
+  .pitfall-grid { display: grid; gap: 0.7rem; }
+  .pf-item {
+    display: flex;
+    gap: 0.65rem;
+    align-items: flex-start;
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+  }
+  .pf-num {
+    flex: none;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.14rem 0.42rem;
+    border-radius: 5px;
+    background: var(--accent-peach-soft);
+    border: 1px solid var(--accent-peach);
+    color: var(--ink);
+  }
+  .pf-item strong { display: block; font-size: 0.87rem; margin-bottom: 2px; color: var(--ink); }
+  .pf-item p { margin: 0; font-size: 0.8rem; color: var(--ink-soft); line-height: 1.5; }
+
+  .gloss-grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .gl-item {
+    padding: 0.58rem 0.68rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg-cream);
+    border: 1px solid var(--border);
+  }
+  .gl-item dt { font-size: 0.82rem; font-weight: 800; color: var(--brand-mint-text); margin-bottom: 2px; }
+  .gl-item dd { margin: 0; font-size: 0.76rem; color: var(--ink-soft); line-height: 1.45; }
+
+  @media (max-width: 820px) {
+    .knowledge-duo { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .gloss-grid { grid-template-columns: 1fr; }
+  }
+</style>

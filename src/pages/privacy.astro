@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Navigation/Breadcrumbs.astro';
+import { SITE_CONFIG } from '@data/site';
+import { buildBreadcrumbSchema } from '@data/schema';
+
+const breadcrumbs = [{ label: '隐私政策' }];
+---
+
+<BaseLayout
+  title="隐私政策｜Clash梯子（clashtizi.mom）"
+  description="Clash梯子（clashtizi.mom）隐私政策：说明本站作为静态技术博客对访问日志、本地搜索与外部链接的隐私保护原则。"
+  canonicalPath="/privacy/"
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <section class="section">
+    <div class="container container-narrow">
+      <Breadcrumbs items={breadcrumbs} />
+      <article class="manga-card info-page prose">
+        <span class="manga-badge manga-badge-lavender">PRIVACY POLICY · 隐私保护</span>
+        <h1>隐私政策</h1>
+        <p>最后更新日期：{SITE_CONFIG.lastUpdated}</p>
+        <h2>1. 静态架构与最小化数据原则</h2>
+        <p>Clash梯子（clashtizi.mom）基于 Astro 静态站点架构构建。浏览本站文章、查阅品牌对比表或使用 Pagefind 全文搜索均在本地浏览器完成，本站不要求注册账号，也不主动收集您的姓名、手机号或支付信息。</p>
+        <h2>2. 搜索与本地交互</h2>
+        <p>站内全文检索（Pagefind）与分类筛选完全在浏览器端加载静态索引运行，不会将您的搜索词上传至第三方画像平台。</p>
+        <h2>3. 外部链接说明</h2>
+        <p>本站部分页面可能包含指向外部文档或服务官网的链接。离开本站后，第三方网站的隐私政策由其自行负责，请您在访问前独立审阅。</p>
+        <h2>4. 联系我们</h2>
+        <p>如对隐私条款有任何疑问，可通过 <a href="/contact/">联系我们</a> 页面与编辑部沟通。</p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .info-page { padding: 2rem 2.2rem; background: var(--bg-paper); }
+  .info-page h1 { margin-top: 0.7rem; }
+</style>

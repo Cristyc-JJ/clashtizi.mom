@@ -1,0 +1,58 @@
+/* ==========================================================================
+   Manga Minimal · 清新日系漫画编辑风 Design Tokens (Phase 2)
+   严格统一色系：奶油白主底 + 薄荷绿唯一品牌主色 + 浅蓝灰辅色 + 极少量桃色提示
+   ========================================================================== */
+
+:root {
+  /* Core Unified Palette */
+  --bg-cream: #F8F6EF;
+  --bg-paper: #FFFFFF;
+  --bg-subtle: #F2EFE6;
+
+  /* Single Primary Brand Accent: Mint Green */
+  --brand-mint: #BFE3D0;
+  --brand-mint-hover: #AAD8C0;
+  --brand-mint-soft: #EAF6EF;
+  --brand-mint-text: #276749;
+
+  /* Secondary Auxiliary Accent: Soft Blue-Gray (used sparingly) */
+  --accent-blue: #DDE7F2;
+  --accent-blue-soft: #EFF4FA;
+
+  /* Minimal Tip Accent: Soft Peach (used only for small highlights/tips) */
+  --accent-peach: #EBCFC2;
+  --accent-peach-soft: #FAF1EC;
+
+  /* Text & Borders */
+  --ink: #303942;
+  --ink-soft: #4F5B66;
+  --ink-muted: #6E7B87;
+  --border: #E5E3DA;
+  --border-strong: #D0CEC3;
+
+  /* Typography */
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+
+  /* Unified Radius */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Refined Editorial Shadows */
+  --shadow-xs: 0 1px 3px rgba(48, 57, 66, 0.04);
+  --shadow-sm: 0 3px 12px rgba(48, 57, 66, 0.05);
+  --shadow-md: 0 8px 24px rgba(48, 57, 66, 0.07);
+  --shadow-hover: 0 10px 26px rgba(48, 57, 66, 0.09);
+
+  /* Layout Rhythm */
+  --container-max: 1180px;
+  --container-narrow: 840px;
+  --header-height: 68px;
+
+  /* Motion */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}

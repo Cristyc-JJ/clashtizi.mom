@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import TopicHub from '@components/Hub/TopicHub.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) =>
+  ['cheap-ladder-recommendation', 'monthly-airport-recommendation', 'unlimited-time-traffic-airport', 'airport-traffic-multiplier-bandwidth-guide'].includes(a.id)
+);
+---
+
+<TopicHub
+  title="便宜机场推荐｜月付套餐、流量价格与不同预算的选择方法"
+  h1="便宜机场推荐：月付套餐、流量价格与不同预算的选择方法"
+  description="分析便宜机场的成本构成、低价套餐常见的超售与倍率隐患，梳理月付平价方案与不限时按量流量包的合理使用策略。"
+  kicker="BUDGET GUIDE · 高性价比专题"
+  canonicalPath="/cheap-airport/"
+  breadcrumbLabel="便宜机场推荐"
+  accent="mint"
+  directAnswer="寻找便宜梯子或便宜机场时，不要只看月费数字，应折算「实际可用单价（价格 ÷ 有效流量 × 节点倍率）」并优先采用月付或不限时流量包，降低超售或停服风险。"
+  articles={articles}
+  allArticles={all}
+  showBrands={true}
+  quickLinks={[
+    { label: '便宜梯子推荐全文', href: '/articles/cheap-ladder-recommendation/' },
+    { label: '不限时流量机场', href: '/articles/unlimited-time-traffic-airport/' },
+    { label: '流量倍率怎么算', href: '/articles/airport-traffic-multiplier-bandwidth-guide/' },
+  ]}
+/>

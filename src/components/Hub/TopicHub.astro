@@ -1,0 +1,167 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Navigation/Breadcrumbs.astro';
+import ArticleCard from '@components/Cards/ArticleCard.astro';
+import Sidebar from '@components/Sidebar/Sidebar.astro';
+import BrandComparisonTable from '@components/Comparison/BrandComparisonTable.astro';
+import FaqAccordion, { type FaqItem } from '@components/FAQ/FaqAccordion.astro';
+import { buildBreadcrumbSchema, buildCollectionSchema, buildFaqSchema } from '@data/schema';
+
+interface QuickLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  h1: string;
+  description: string;
+  kicker: string;
+  canonicalPath: string;
+  breadcrumbLabel: string;
+  accent?: string;
+  directAnswer: string;
+  articles: CollectionEntry<'articles'>[];
+  allArticles: CollectionEntry<'articles'>[];
+  showBrands?: boolean;
+  quickLinks?: QuickLink[];
+  faqs?: FaqItem[];
+}
+
+const {
+  title,
+  h1,
+  description,
+  kicker,
+  canonicalPath,
+  breadcrumbLabel,
+  directAnswer,
+  articles,
+  allArticles,
+  showBrands = false,
+  quickLinks = [],
+  faqs = [],
+} = Astro.props;
+
+const breadcrumbs = [{ label: breadcrumbLabel }];
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildCollectionSchema(h1, description, canonicalPath),
+  buildFaqSchema(faqs),
+].filter(Boolean) as Record<string, unknown>[];
+---
+
+<BaseLayout title={title} description={description} canonicalPath={canonicalPath} schemas={schemas}>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={breadcrumbs} />
+
+      <div class="hub-hero manga-card">
+        <span class="section-kicker">{kicker}</span>
+        <h1>{h1}</h1>
+        <p class="hub-desc">{description}</p>
+        <div class="hub-answer">
+          <strong>本专题要点：</strong>{directAnswer}
+        </div>
+        {quickLinks.length > 0 && (
+          <div class="hub-quick-links">
+            {quickLinks.map((q) => (
+              <a href={q.href} class="btn btn-sm btn-secondary">{q.label}</a>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {showBrands && (
+        <div class="hub-section-block" id="clash-rank">
+          <h2>12 家收录机场品牌统一对照</h2>
+          <BrandComparisonTable />
+        </div>
+      )}
+
+      <div class="hub-body-grid">
+        <div class="hub-main">
+          <h2 class="hub-list-heading">专题指南与深度文章（{articles.length} 篇）</h2>
+          {articles.length > 0 ? (
+            <div class="hub-articles-grid">
+              {articles.map((art) => <ArticleCard article={art} />)}
+            </div>
+          ) : (
+            <div class="manga-card empty-box">
+              <p>该专题内容正在持续补充中，您可先通过全站搜索查看相关文章。</p>
+            </div>
+          )}
+
+          {faqs.length > 0 && (
+            <div class="hub-faq-block">
+              <h2>专题常见问题</h2>
+              <FaqAccordion items={faqs} compact={true} />
+            </div>
+          )}
+        </div>
+
+        <Sidebar articles={allArticles} />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hub-hero {
+    padding: 1.85rem 2rem;
+    margin-bottom: 2rem;
+  }
+  .hub-hero h1 {
+    margin: 0.25rem 0 0.65rem;
+  }
+  .hub-desc {
+    color: var(--ink-soft);
+    max-width: 760px;
+    margin-bottom: 1rem;
+  }
+  .hub-answer {
+    background: var(--brand-mint-soft);
+    border: 1px solid var(--brand-mint);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    font-size: 0.91rem;
+    line-height: 1.72;
+    color: var(--ink);
+    margin-bottom: 1.05rem;
+  }
+  .hub-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .hub-section-block {
+    margin-bottom: 2.4rem;
+  }
+  .hub-body-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 250px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .hub-list-heading {
+    margin-bottom: 1rem;
+  }
+  .hub-articles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+  .hub-faq-block {
+    margin-top: 2.2rem;
+  }
+  .empty-box { padding: 1.4rem; }
+
+  @media (max-width: 980px) {
+    .hub-body-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    .hub-articles-grid { grid-template-columns: 1fr; }
+    .hub-hero { padding: 1.35rem 1.15rem; }
+  }
+</style>

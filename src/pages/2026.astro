@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import TopicHub from '@components/Hub/TopicHub.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) =>
+  ['2026-ladder-recommendation-guide', '2026-airport-recommendation-guide', '2026-clash-airport-recommendation', '2026-stable-ladder-recommendation', '2026-fast-ladder-recommendation', 'cheap-ladder-recommendation'].includes(a.id)
+);
+---
+
+<TopicHub
+  title="2026梯子推荐排行榜与选购指南｜价格、流量、线路与稳定方案对比"
+  h1="2026梯子推荐排行榜与选购指南：从价格、流量到线路特点全面了解"
+  description="聚焦 2026 年中文用户的实际跨境网络需求，从稳定性、线路类型、套餐周期到 Clash / Mihomo 客户端支持，系统拆解梯子怎么选不踩坑。"
+  kicker="2026 CORE TOPIC · 核心大词专题"
+  canonicalPath="/2026/"
+  breadcrumbLabel="2026梯子推荐"
+  accent="peach"
+  directAnswer="2026 年挑选梯子不应只看单一标称速度，建议优先核对：是否支持 Mihomo/Clash 原生订阅、是否提供月付试错、晚高峰链路是否采用稳定中转或专线，以及节点地区是否匹配日常工作、流媒体与 AI 访问需求。"
+  articles={articles}
+  allArticles={all}
+  showBrands={true}
+  quickLinks={[
+    { label: '阅读 2026 梯子推荐支柱文', href: '/articles/2026-ladder-recommendation-guide/' },
+    { label: '稳定梯子专题', href: '/stable-airport/' },
+    { label: '便宜机场专题', href: '/cheap-airport/' },
+    { label: 'Clash 机场专题', href: '/clash-airport/' },
+  ]}
+  faqs={[
+    { q: '2026 年新手买梯子建议直接年付还是先月付？', a: '强烈建议首次使用先选择月付或小流量按量包测试本地宽带（电信/联通/移动）在晚高峰 20:00–23:00 的真实表现，确认节点稳定与订阅正常后再评估是否需要长周期套餐。' },
+    { q: '为什么 2026 年特别强调支持 Clash / Mihomo 订阅？', a: '因为传统旧版客户端内核已停止维护，现代协议（如 VLESS Reality、Hysteria2）与智能分流规则均依托 Mihomo 内核运行，选择原生支持 Clash 订阅的服务可大幅降低配置门槛。' },
+  ]}
+/>

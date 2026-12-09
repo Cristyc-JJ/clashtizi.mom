@@ -1,0 +1,125 @@
+---
+import BrandLogoMark from '@components/Brands/BrandLogoMark.astro';
+import { AIRPORT_BRANDS } from '@data/brands/index';
+
+const topThree = AIRPORT_BRANDS.slice(0, 3);
+---
+
+<section class="top3-compare-wrap">
+  <div class="section-head">
+    <div>
+      <span class="section-kicker">TOP 3 COMPARISON · 三大推荐机场横向比较</span>
+      <h2>边缘节点、极连云、光年梯 核心维度对照</h2>
+      <p class="section-desc">快速对比前三家编辑推荐品牌在线路特点、参考套餐、Clash 兼容与适合人群上的差异。</p>
+    </div>
+    <a href="/brands/#compare" class="btn btn-sm btn-secondary">打开12家自由对比 →</a>
+  </div>
+
+  <div class="table-scroll manga-card">
+    <table class="t3-table">
+      <thead>
+        <tr>
+          <th>对比维度</th>
+          {topThree.map((b) => (
+            <th class:list={[{ 'col-primary': b.recommendationLevel === '主推' }]}>
+              <div class="t3-brand-th">
+                <BrandLogoMark brand={b} size="sm" />
+                <div>
+                  <a href={`/brands/${b.slug}/`}>{b.name}</a>
+                  <span>{b.tierLabel}</span>
+                </div>
+              </div>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>推荐定位</strong></td>
+          {topThree.map((b) => <td>{b.brandPosition}</td>)}
+        </tr>
+        <tr>
+          <td><strong>线路特点</strong></td>
+          {topThree.map((b) => <td>{b.lineType} · {b.trafficMultiplier}</td>)}
+        </tr>
+        <tr>
+          <td><strong>套餐参考</strong></td>
+          {topThree.map((b) => (
+            <td>
+              月付：{b.monthlyPlans[0]?.price}<br />
+              年付：{b.annualPlans[0]?.price}
+            </td>
+          ))}
+        </tr>
+        <tr>
+          <td><strong>Clash / 协议</strong></td>
+          {topThree.map((b) => <td>{b.protocols.join(' / ')}（支持 Mihomo）</td>)}
+        </tr>
+        <tr>
+          <td><strong>适合人群</strong></td>
+          {topThree.map((b) => <td>{b.suitableFor[0]}</td>)}
+        </tr>
+        <tr>
+          <td><strong>快捷操作</strong></td>
+          {topThree.map((b) => (
+            <td>
+              <div class="t3-actions">
+                <a href={`/brands/${b.slug}/`} class="btn btn-sm btn-secondary">详情</a>
+                <a href={b.registrationUrl} target="_blank" rel="noopener noreferrer" class:list={['btn btn-sm', b.recommendationLevel === '主推' ? 'btn-ink' : 'btn-primary']}>注册 ↗</a>
+              </div>
+            </td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 快捷两两对比入口 -->
+  <div class="vs-shortcuts">
+    <span class="vs-label">热门对比入口：</span>
+    <a href="/brands/#compare" class="vs-pill">边缘节点 vs 极连云</a>
+    <a href="/brands/#compare" class="vs-pill">边缘节点 vs 光年梯</a>
+    <a href="/brands/#compare" class="vs-pill">极连云 vs 光年梯</a>
+  </div>
+</section>
+
+<style>
+  .top3-compare-wrap { margin-top: 1.8rem; }
+  .t3-table { width: 100%; min-width: 680px; font-size: 0.85rem; }
+  .t3-table thead th {
+    background: var(--bg-cream);
+    padding: 0.8rem 0.9rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .t3-table thead th.col-primary { background: var(--brand-mint-soft); }
+  .t3-brand-th { display: flex; align-items: center; gap: 0.6rem; }
+  .t3-brand-th a { display: block; font-weight: 800; color: var(--ink); font-size: 0.94rem; }
+  .t3-brand-th span { font-size: 0.72rem; font-weight: 700; color: var(--brand-mint-text); }
+  .t3-table tbody td {
+    padding: 0.72rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--ink-soft);
+  }
+  .t3-table tbody tr:last-child td { border-bottom: none; }
+  .t3-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .vs-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+  }
+  .vs-label { font-size: 0.8rem; font-weight: 700; color: var(--ink-muted); }
+  .vs-pill {
+    font-size: 0.79rem;
+    font-weight: 600;
+    padding: 0.25rem 0.7rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-paper);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-soft);
+  }
+  .vs-pill:hover { background: var(--brand-mint-soft); border-color: var(--brand-mint); color: var(--ink); }
+</style>
