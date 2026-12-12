@@ -227,7 +227,7 @@ export const AIRPORT_BRANDS: AirportBrand[] = [
       '与传统仅停留在早期加密协议的服务不同，光年梯的参考协议栈包含 VLESS、Trojan 以及 Hysteria 2。其中 Hysteria 2 与 VLESS 均需依托较新的 Mihomo 内核客户端（如 Clash Verge Rev、FlClash）才能发挥完整特性，因此光年梯特别适合已经升级到现代 Clash / Mihomo 客户端的用户。',
       '价格体系方面，参考月付入门档为 ¥18/月（110GB/月），另有参考限时年付 ¥89 以及独享专线参考 ¥680/月（具体有效期、独享带宽指标与参考优惠码 GNT80 的适用范围请以官方商店页核实为准）。建议普通个人用户先通过月付入门档实测 VLESS 与 Hysteria 2 在本地运营商下的连通稳定性。',
     ],
-    registrationUrl: 'https://Rumors.gntaff.com/#/?code=5bgItxnH',
+    registrationUrl: 'https://gnt001.gntvipaff.cc/#/?code==5bgItxnH',
     websiteUrl: '通过品牌入口登录控制台查看实时协议说明、套餐与独享专线详情',
     lineType: '全程 IPLC 物理专线（可选独享专线，参考资料）',
     nodeRegions: '覆盖常见亚太与欧美节点（以面板实时列表为准）',
