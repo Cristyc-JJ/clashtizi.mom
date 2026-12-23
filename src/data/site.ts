@@ -17,7 +17,7 @@ export const SITE_CONFIG = {
   /** 上线验证预留位（待正式上线配置 Google Search Console / Bing Webmaster Tools 时填入） */
   googleSiteVerification: '',
   bingSiteVerification: '',
-  indexNowKey: '',
+  indexNowKey: '40d8c11cd75c4374973918ca0e57971b',
   lastUpdated: '2026-12-09',
   contactEmail: 'hello@clashtizi.mom',
   mascotName: '梯梯 TiTi',
