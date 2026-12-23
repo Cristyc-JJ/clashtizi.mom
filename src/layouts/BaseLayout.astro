@@ -5,6 +5,7 @@ import '@styles/manga.css';
 import Header from '@components/Header/Header.astro';
 import Footer from '@components/Footer/Footer.astro';
 import { SITE_CONFIG } from '@data/site';
+import { AIRPORT_BRANDS } from '@data/brands';
 
 interface Props {
   title: string;
@@ -42,6 +43,9 @@ const baseOrganization = {
 };
 
 const allSchemas = [baseOrganization, ...schemas];
+const randomRedirectGroups = AIRPORT_BRANDS
+  .filter((brand) => brand.registrationUrls && brand.registrationUrls.length > 1)
+  .map((brand) => brand.registrationUrls as string[]);
 ---
 
 <!doctype html>
@@ -268,5 +272,49 @@ const allSchemas = [baseOrganization, ...schemas];
         });
       })();
     </script>
+
+    {randomRedirectGroups.length > 0 && (
+      <script is:inline define:vars={{ randomRedirectGroups }}>
+        (function () {
+          function pickRandom(urls) {
+            return urls[Math.floor(Math.random() * urls.length)];
+          }
+
+          function findGroup(href) {
+            for (let i = 0; i < randomRedirectGroups.length; i++) {
+              const group = randomRedirectGroups[i];
+              if (group.indexOf(href) !== -1) return group;
+            }
+            return null;
+          }
+
+          function randomizeLink(anchor) {
+            const href = anchor.getAttribute('href');
+            if (!href) return;
+            const group = findGroup(href);
+            if (group) {
+              anchor.setAttribute('href', pickRandom(group));
+            }
+          }
+
+          document.querySelectorAll('a[href]').forEach(randomizeLink);
+
+          document.addEventListener('click', function (e) {
+            const target = e.target;
+            if (!target || !target.closest) return;
+            const anchor = target.closest('a[href]');
+            if (anchor) randomizeLink(anchor);
+          });
+
+          document.addEventListener('auxclick', function (e) {
+            if (e.button !== 1) return;
+            const target = e.target;
+            if (!target || !target.closest) return;
+            const anchor = target.closest('a[href]');
+            if (anchor) randomizeLink(anchor);
+          });
+        })();
+      </script>
+    )}
   </body>
 </html>

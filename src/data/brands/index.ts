@@ -40,6 +40,7 @@ export interface AirportBrand {
   recommendationLevel: RecommendationLevel;
   tierLabel: string;
   registrationUrl: string;
+  registrationUrls?: string[];
   websiteUrl: string;
   lineType: string;
   nodeRegions: string;
@@ -89,7 +90,12 @@ export const AIRPORT_BRANDS: AirportBrand[] = [
       '在套餐结构上，边缘节点覆盖了月付、年付以及一次性不限时流量三种常见形态：月付入门参考档位为 ¥22/月（120GB/月），限时年付参考为 ¥89/年（注：不同参考渠道曾出现 ¥89 与 ¥98 两种年付标价，实际有效价格与对应流量额度请务必以注册后官方商店页为准），另设不限时流量包参考 ¥168/200GB。多周期组合既方便新手通过月付小额试错，也为低频备用用户保留了按量选择。',
       '在协议与客户端生态方面，参考资料显示其支持 V2Ray、Trojan 与 Shadowsocks 协议，能够顺畅导入 Clash Verge Rev、FlClash、Clash Mi 以及 iOS 端 Shadowrocket 等主流工具，同时不限同时在线设备数，对同时拥有电脑、手机与平板的个人用户较为友好。需要提醒的是，目前本站尚未录入多运营商实测测速日志与 AI/流媒体全节点解锁实测数据，首次体验仍建议优先从月付档位验证本地宽带晚高峰表现。',
     ],
-    registrationUrl: 'https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    registrationUrl: 'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    registrationUrls: [
+      'https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    ],
     websiteUrl: '通过品牌入口登录后进入控制台查看最新公告、商店与节点状态',
     lineType: '全线 IPLC 专线（参考资料，以官方面板标注为准）',
     nodeRegions: '覆盖常见亚太及欧美常用地区（具体实时地区清单以用户面板为准）',
